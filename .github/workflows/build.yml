@@ -22,7 +22,10 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Restore
-        run: dotnet restore src/TuckerAI.App/TuckerAI.App.csproj && dotnet restore tests/TuckerAI.Tests/TuckerAI.Tests.csproj
+        run: |
+          dotnet restore src/TuckerAI.App/TuckerAI.App.csproj
+          dotnet restore src/TuckerAI.Tools/TuckerAI.Tools.csproj
+          dotnet restore tests/TuckerAI.Tests/TuckerAI.Tests.csproj
 
       - name: Run engine tests
         run: dotnet test tests/TuckerAI.Tests/TuckerAI.Tests.csproj -c Release --logger "console;verbosity=minimal" --no-restore

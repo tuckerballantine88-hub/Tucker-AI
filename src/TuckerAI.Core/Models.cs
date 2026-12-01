@@ -321,6 +321,8 @@ public sealed class Prediction
     public string MarketLine => MarketPriceCents > 0 ? $"{MarketPriceCents:F0}c" : "no verified price";
     [System.Text.Json.Serialization.JsonIgnore]
     public string VersionLine => ParentId == 0 ? "original prediction" : $"update #{ParentId}: {ChangeReason}";
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string SummaryLine => $"Model {ModelProbPct} | market {MarketLine} | {SimCountLine} trials | {ModelVersion}";
 }
 
 public sealed class SourceStatus
@@ -355,6 +357,12 @@ public sealed class OpportunityItem
     public string PlayerOrTeam = "";
     [System.Text.Json.Serialization.JsonIgnore]
     public string ComparisonLine => $"Model {ModelProb:P0} vs market-implied {MarketImpliedProb:P0} - estimated EV: {EvPer100:F1}c per contract, volume {LiquidityVolume:N0}";
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string EvidenceForLine => EvidenceFor.Count == 0 ? "" : "For: " + string.Join(" · ", EvidenceFor);
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string EvidenceAgainstLine => EvidenceAgainst.Count == 0 ? "" : "Against: " + string.Join(" · ", EvidenceAgainst);
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string RiskLine => BiggestRisk.Length == 0 ? "" : "Biggest risk: " + BiggestRisk;
 }
 
 public sealed class NotificationItem

@@ -139,14 +139,28 @@ public sealed class EspnClient
     {
         using var doc = await Net.GetJsonAsync($"{Base}/teams", ct).ConfigureAwait(false);
         var teams = new List<TeamInfo>();
+
+        void AddTeam(JsonElement t)
+        {
+            var team = Json.Obj(t, "team");
+            if (team.ValueKind != JsonValueKind.Object) team = t;
+            var info = new TeamInfo { Id = Json.S(team, "id"), Name = Json.S(team, "displayName"), Abbreviation = Json.S(team, "abbreviation") };
+            if (team.TryGetProperty("logo", out var logo) && logo.ValueKind == JsonValueKind.String) info.LogoUrl = logo.GetString() ?? "";
+            if (info.Abbreviation.Length > 0) teams.Add(info);
+        }
+
+        // Shape A: groups[] -> teams[]
         foreach (var group in Json.Array(doc.RootElement, "groups").EnumerateArray())
             foreach (var t in Json.Array(group, "teams").EnumerateArray())
-            {
-                var team = Json.Obj(t, "team");
-                var info = new TeamInfo { Id = Json.S(team, "id"), Name = Json.S(team, "displayName"), Abbreviation = Json.S(team, "abbreviation") };
-                if (team.TryGetProperty("logo", out var logo) && logo.ValueKind == JsonValueKind.String) info.LogoUrl = logo.GetString() ?? "";
-                teams.Add(info);
-            }
+                AddTeam(t);
+
+        // Shape B: sports[] -> leagues[] -> teams[]
+        if (teams.Count == 0)
+            foreach (var sport in Json.Array(doc.RootElement, "sports").EnumerateArray())
+                foreach (var league in Json.Array(sport, "leagues").EnumerateArray())
+                    foreach (var t in Json.Array(league, "teams").EnumerateArray())
+                        AddTeam(t);
+
         return teams;
     }
 

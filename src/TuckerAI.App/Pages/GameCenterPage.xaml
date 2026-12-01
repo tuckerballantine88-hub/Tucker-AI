@@ -22,7 +22,7 @@
           </StackPanel>
           <TextBlock x:Name="ScoreText" Grid.Column="1" FontFamily="{StaticResource BrandFont}" FontSize="34"
                      FontWeight="Bold" Foreground="{StaticResource WhiteBrush}" VerticalAlignment="Center" />
-          <Button Grid.Column="2" Content="Ask Tucker" Style="{StaticResource AccentButton}" Click="AskTucker_Click"
+          <Button x:Name="AskTuckerButton" Grid.Column="2" Content="Ask Tucker" Style="{StaticResource AccentButton}" Click="AskTucker_Click"
                   VerticalAlignment="Center" />
         </Grid>
       </Border>
@@ -87,9 +87,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                   </Grid.ColumnDefinitions>
-                  <TextBlock Style="{StaticResource BodyText}">
-                    <Run Text="{x:Bind Name}" /><Run Text=" (" /><Run Text="{x:Bind Position}" /><Run Text=")" />
-                  </TextBlock>
+                  <TextBlock Text="{x:Bind NameLine}" Style="{StaticResource BodyText}" />
                   <TextBlock Grid.Column="1" Text="{x:Bind ProjectionLine}" Style="{StaticResource MutedText}" />
                 </Grid>
               </DataTemplate>

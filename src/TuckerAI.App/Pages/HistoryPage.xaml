@@ -31,12 +31,7 @@
                 </StackPanel>
                 <TextBlock Text="{x:Bind Matchup}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
                 <TextBlock Text="{x:Bind Selection}" Style="{StaticResource BodyText}" />
-                <TextBlock Style="{StaticResource MutedText}">
-                  <Run Text="Model " /><Run Text="{x:Bind ModelProbPct}" />
-                  <Run Text=" | market " /><Run Text="{x:Bind MarketLine}" />
-                  <Run Text=" | " /><Run Text="{x:Bind SimCountLine}" />
-                  <Run Text=" trials | model " /><Run Text="{x:Bind ModelVersion}" />
-                </TextBlock>
+                <TextBlock Text="{x:Bind SummaryLine}" Style="{StaticResource MutedText}" />
                 <TextBlock Text="{x:Bind VersionLine}" Style="{StaticResource MutedText}" Opacity="0.85" />
                 <TextBlock Text="{x:Bind Reason}" Style="{StaticResource MutedText}" Opacity="0.7" />
               </StackPanel>
