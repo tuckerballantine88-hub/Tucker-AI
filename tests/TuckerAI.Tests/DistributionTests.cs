@@ -17,8 +17,9 @@ public class DistributionTests
     [Fact]
     public void ProbAbove_is_consistent_with_cdf()
     {
+        // P(X > 10) where X ~ N(8, 4): z = (10-8)/4 = 0.5, so 1 - Phi(0.5) ~ 0.3085.
         double p = Distributions.ProbAbove(10, 8, 4);
-        Assert.InRange(p, 0.68, 0.70);   // P(X>10) for N(8,4) ~ 0.6915
+        Assert.InRange(p, 0.30, 0.32);
     }
 
     [Fact]
