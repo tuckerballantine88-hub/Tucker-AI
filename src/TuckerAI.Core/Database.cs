@@ -48,7 +48,7 @@ public sealed class Database : IDisposable
 
         var v = Scalar("SELECT COALESCE(MAX(version),0) FROM schema_version");
         // Future migrations: bump version, apply conditional DDL here.
-        if (v == 0) Exec("INSERT INTO schema_version (version) VALUES (1)");
+        if (v is null || Convert.ToInt64(v) == 0) Exec("INSERT INTO schema_version (version) VALUES (1)");
     }
 
     private void Exec(string sql)

@@ -50,7 +50,7 @@ public sealed class NflverseClient
             var cells = SplitCsvLine(lines[r]);
             if (cells.Length < header.Length) continue;
             string G(string name) => col.TryGetValue(name, out var i) && i < cells.Length ? cells[i] : "";
-            string? N(string name) => int.TryParse(G(name), out var v) ? v : null;
+            int? N(string name) => int.TryParse(G(name), out var v) ? v : null;
 
             var g = new HistoricalGame
             {
