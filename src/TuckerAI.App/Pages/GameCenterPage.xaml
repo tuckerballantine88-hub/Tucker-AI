@@ -1,0 +1,110 @@
+<Page
+    x:Class="TuckerAI.App.Pages.GameCenterPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:core="using:TuckerAI.Core">
+
+  <ScrollViewer Padding="28,22,28,22">
+    <StackPanel Spacing="10">
+      <!-- Overview -->
+      <Border Style="{StaticResource Card}" Background="{StaticResource HeroBrush}" BorderThickness="0">
+        <Grid ColumnSpacing="20">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Spacing="4">
+            <TextBlock x:Name="MatchupText" FontFamily="{StaticResource BrandFont}" FontSize="24" FontWeight="Bold"
+                       Foreground="{StaticResource WhiteBrush}" Text="Select a game from Home or Schedule" />
+            <TextBlock x:Name="GameMetaText" Style="{StaticResource BodyText}" />
+            <TextBlock x:Name="VenueText" Style="{StaticResource MutedText}" />
+          </StackPanel>
+          <TextBlock x:Name="ScoreText" Grid.Column="1" FontFamily="{StaticResource BrandFont}" FontSize="34"
+                     FontWeight="Bold" Foreground="{StaticResource WhiteBrush}" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Content="Ask Tucker" Style="{StaticResource AccentButton}" Click="AskTucker_Click"
+                  VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="TUCKER'S ANALYSIS" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <TextBlock x:Name="AnalysisText" Style="{StaticResource BodyText}"
+                     Text="Press 'Ask Tucker' after running a simulation - Tucker explains what is happening, what the model expects, and what uncertainties remain. (Responses run locally.)" />
+        </StackPanel>
+      </Border>
+
+      <!-- Team comparison -->
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="TEAM COMPARISON (recent nflverse form)" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <TextBlock x:Name="ComparisonText" Style="{StaticResource BodyText}" Text="Historical ratings load from nflverse - refreshing..." />
+        </StackPanel>
+      </Border>
+
+      <!-- Injuries -->
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="INJURY REPORT" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <TextBlock x:Name="InjuriesText" Style="{StaticResource BodyText}" Text="Injury information loads with the game summary." />
+        </StackPanel>
+      </Border>
+
+      <!-- Simulation -->
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="8">
+          <TextBlock Text="MODEL SIMULATION" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button x:Name="RunSimButton" Content="Run simulation" Style="{StaticResource AccentButton}" Click="RunSim_Click" />
+            <ComboBox x:Name="CountCombo" SelectedIndex="1" SelectionChanged="Count_SelectionChanged">
+              <ComboBoxItem Content="10,000 trials" />
+              <ComboBoxItem Content="25,000 trials" />
+              <ComboBoxItem Content="50,000 trials" />
+              <ComboBoxItem Content="100,000 trials" />
+              <ComboBoxItem Content="250,000 trials" />
+              <ComboBoxItem Content="500,000 trials" />
+              <ComboBoxItem Content="1,000,000 trials" />
+            </ComboBox>
+          </StackPanel>
+          <ProgressBar x:Name="SimProgress" IsIndeterminate="False" Minimum="0" Maximum="1" Visibility="Collapsed" />
+          <TextBlock x:Name="SimResultsText" Style="{StaticResource BodyText}" Text="No simulation run yet for this game." />
+          <TextBlock x:Name="SimDiagnosticsText" Style="{StaticResource MutedText}" />
+          <Button x:Name="SavePredictionButton" Content="Save prediction" Style="{StaticResource ChipButton}"
+                  Click="SavePrediction_Click" Visibility="Collapsed" />
+        </StackPanel>
+      </Border>
+
+      <!-- Player projections -->
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="PLAYER PROJECTIONS (from the simulation)" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <ListView x:Name="PlayerList" SelectionMode="None">
+            <ListView.ItemTemplate>
+              <DataTemplate x:DataType="core:PlayerSimResult">
+                <Grid ColumnSpacing="14" Padding="0,4">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource BodyText}">
+                    <Run Text="{x:Bind Name}" /><Run Text=" (" /><Run Text="{x:Bind Position}" /><Run Text=")" />
+                  </TextBlock>
+                  <TextBlock Grid.Column="1" Text="{x:Bind ProjectionLine}" Style="{StaticResource MutedText}" />
+                </Grid>
+              </DataTemplate>
+            </ListView.ItemTemplate>
+          </ListView>
+        </StackPanel>
+      </Border>
+
+      <!-- Markets -->
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="KALSHI MARKETS FOR THIS GAME" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <TextBlock x:Name="MarketsText" Style="{StaticResource BodyText}" Text="Checking Kalshi public markets..." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

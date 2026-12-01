@@ -1,0 +1,98 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Tucker AI brand: deep red / charcoal / black, glass-like panels, Exo 2 identity -->
+
+  <SolidColorBrush x:Key="PageBrush" Color="#14161B" />
+  <SolidColorBrush x:Key="PanelBrush" Color="#1D2027" />
+  <SolidColorBrush x:Key="PanelLightBrush" Color="#262B34" />
+  <SolidColorBrush x:Key="LineBrush" Color="#2E3340" />
+  <SolidColorBrush x:Key="RedBrush" Color="#B01E28" />
+  <SolidColorBrush x:Key="RedDeepBrush" Color="#6E0B18" />
+  <SolidColorBrush x:Key="RedBrightBrush" Color="#E4372F" />
+  <SolidColorBrush x:Key="WhiteBrush" Color="#F5F2EA" />
+  <SolidColorBrush x:Key="GrayBrush" Color="#A7ADB8" />
+  <SolidColorBrush x:Key="GreenBrush" Color="#3FB984" />
+  <SolidColorBrush x:Key="AmberBrush" Color="#E0A63A" />
+
+  <LinearGradientBrush x:Key="HeroBrush" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#8F1621" Offset="0.0" />
+    <GradientStop Color="#5A0A14" Offset="1.0" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="GlossBrush" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#26FFFFFF" Offset="0.0" />
+    <GradientStop Color="#00FFFFFF" Offset="0.5" />
+  </LinearGradientBrush>
+
+  <FontFamily x:Key="BrandFont">ms-appx:///Assets/Fonts/Exo2.ttf#Exo 2</FontFamily>
+
+  <Style x:Key="PageTitle" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource BrandFont}" />
+    <Setter Property="FontSize" Value="26" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource WhiteBrush}" />
+  </Style>
+
+  <Style x:Key="SectionHeader" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource BrandFont}" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource WhiteBrush}" />
+  </Style>
+
+  <Style x:Key="BodyText" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Foreground" Value="{StaticResource WhiteBrush}" />
+  </Style>
+
+  <Style x:Key="MutedText" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Foreground" Value="{StaticResource GrayBrush}" />
+  </Style>
+
+  <Style x:Key="StatValue" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource BrandFont}" />
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource WhiteBrush}" />
+  </Style>
+
+  <Style x:Key="Card" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="Margin" Value="0,0,0,12" />
+  </Style>
+
+  <Style x:Key="AccentButton" TargetType="Button">
+    <Setter Property="Background" Value="{StaticResource RedBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource WhiteBrush}" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style x:Key="ChipButton" TargetType="Button">
+    <Setter Property="Background" Value="{StaticResource PanelLightBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource WhiteBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Padding" Value="10,5" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <Style x:Key="StatusChip" TargetType="Border">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="Background" Value="{StaticResource PanelLightBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+</ResourceDictionary>

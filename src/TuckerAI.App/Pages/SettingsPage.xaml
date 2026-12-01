@@ -1,0 +1,93 @@
+<Page
+    x:Class="TuckerAI.App.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <ScrollViewer Padding="28,22,28,22">
+    <StackPanel Spacing="10">
+      <TextBlock Text="SETTINGS" Style="{StaticResource PageTitle}" />
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="EXPERIENCE" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <ToggleSwitch x:Name="BeginnerToggle" Header="Beginner mode (plain-language explanations everywhere)" Toggled="Save_Toggled" />
+          <ToggleSwitch x:Name="MotionToggle" Header="Reduced motion (calmer animations)" Toggled="Save_Toggled" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="SOUND" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <ToggleSwitch x:Name="SoundToggle" Header="Interface sounds (original synthesized feedback)" Toggled="Save_Toggled" />
+          <Slider x:Name="VolumeSlider" Header="Volume" Minimum="0" Maximum="1" StepFrequency="0.1" ValueChanged="Volume_Changed" />
+          <Button Content="Test sound" Style="{StaticResource ChipButton}" Click="TestSound_Click" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="NOTIFICATIONS" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <ComboBox x:Name="AlertCombo" SelectionChanged="Alert_SelectionChanged" Width="320">
+            <ComboBoxItem Content="Important and critical (recommended)" />
+            <ComboBoxItem Content="Critical only" />
+            <ComboBoxItem Content="All updates" />
+            <ComboBoxItem Content="Quiet mode (history only)" />
+            <ComboBoxItem Content="Disabled" />
+          </ComboBox>
+          <TextBlock Style="{StaticResource MutedText}" Text="Tucker pops in with sound for qualifying alerts; everything is recorded in Prediction History and the notification log either way. Note: while this app is closed or the PC is off or offline, no monitoring happens." />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="STAKE SUGGESTIONS (optional)" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <ToggleSwitch x:Name="StakeToggle" Header="Suggest a conservative quarter-Kelly stake" Toggled="Save_Toggled" />
+          <TextBox x:Name="BankrollBox" Header="Bankroll for stake math (never sent anywhere)" PlaceholderText="e.g. 500" />
+          <TextBlock Style="{StaticResource MutedText}" Text="Suggestions are educational, default off, and never a command. Never risk money you cannot afford to lose." />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="LOCAL AI (TUCKER'S BRAIN)" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <TextBlock Style="{StaticResource BodyText}"
+                     Text="Tucker runs on your own PC through Ollama - no cloud AI. Without Ollama, Tucker answers in Guide Mode using only app data." />
+          <TextBox x:Name="OllamaUrlBox" Header="Ollama URL" />
+          <TextBox x:Name="ModelBox" Header="Model name (e.g. llama3.1:8b)" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Detect now" Style="{StaticResource ChipButton}" Click="Detect_Click" />
+            <Button Content="Save" Style="{StaticResource AccentButton}" Click="SaveModel_Click" />
+          </StackPanel>
+          <TextBlock x:Name="AiStatusText" Style="{StaticResource MutedText}" />
+          <TextBlock Style="{StaticResource MutedText}"
+                     Text="Setup: install the free runtime from ollama.com, then run 'ollama pull llama3.1:8b' (about 4.7 GB; choose a smaller model if this PC has under 16 GB of RAM), then press Detect. The underlying model is identified in About below - Tucker AI is the assistant identity, not the model's maker." />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="DATA" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <Button Content="Clear cached data (simulations and price history - prediction history is NEVER deleted)" Style="{StaticResource ChipButton}" Click="ClearCache_Click" />
+          <TextBlock x:Name="ClearStatusText" Style="{StaticResource MutedText}" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="RESPONSIBLE GAMBLING" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <TextBlock Style="{StaticResource BodyText}"
+                     Text="Predictions are estimates. Simulations cannot guarantee outcomes. Gambling involves financial risk - never wager money you cannot afford to lose and never chase losses. Tucker AI is a research tool, not a financial guarantee, and never places bets." />
+          <TextBlock Style="{StaticResource MutedText}"
+                     Text="United States: National Problem Gambling Helpline - call or text 1-800-GAMBLER. Please verify current resources in your area." />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="4">
+          <TextBlock Text="ABOUT & TECHNICAL INFORMATION" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <TextBlock x:Name="AboutText" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Test NFL Feed</title>
+    <item>
+      <title>Quarterback ruled out with ankle injury</title>
+      <description>The starting quarterback has been ruled out for Sunday after missing practice all week.</description>
+      <link>https://example.com/story1</link>
+      <pubDate>Thu, 02 Oct 2025 16:30:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Week 5 power rankings and analysis</title>
+      <description>A look around the league after Week 5.</description>
+      <link>https://example.com/story2</link>
+      <pubDate>Thu, 02 Oct 2025 14:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Wide receiver questionable for Sunday</title>
+      <description>The wide receiver was listed as questionable on the final injury report.</description>
+      <link>https://example.com/story3</link>
+      <pubDate>Fri, 03 Oct 2025 12:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

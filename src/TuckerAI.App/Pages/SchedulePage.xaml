@@ -1,0 +1,46 @@
+<Page
+    x:Class="TuckerAI.App.Pages.SchedulePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:core="using:TuckerAI.Core">
+
+  <ScrollViewer Padding="28,22,28,22">
+    <StackPanel Spacing="10">
+      <TextBlock Text="FULL NFL SCHEDULE" Style="{StaticResource PageTitle}" />
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <TextBlock Text="Week:" VerticalAlignment="Center" Style="{StaticResource BodyText}" />
+        <ComboBox x:Name="WeekCombo" SelectionChanged="Week_SelectionChanged" Width="220" />
+        <Button x:Name="LoadButton" Content="Load week" Style="{StaticResource AccentButton}" Click="Load_Click" />
+      </StackPanel>
+      <TextBlock x:Name="SourceText" Style="{StaticResource MutedText}"
+                 Text="Schedule loads from ESPN's public API. The current week is shown by default; expand to any week of the season, including playoffs." />
+
+      <ListView x:Name="GamesList" SelectionMode="Single" SelectionChanged="GamesList_SelectionChanged">
+        <ListView.ItemTemplate>
+          <DataTemplate x:DataType="core:Game">
+            <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="16,10" Margin="0,0,0,8">
+              <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{x:Bind MatchupLabel}" FontFamily="{StaticResource BrandFont}" FontSize="16"
+                             FontWeight="SemiBold" Foreground="{StaticResource WhiteBrush}" />
+                  <TextBlock Text="{x:Bind KickoffLine}" Style="{StaticResource MutedText}" />
+                  <TextBlock x:Name="Venue" Text="{x:Bind Venue}" Style="{StaticResource MutedText}" Opacity="0.7" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4" HorizontalAlignment="Right">
+                  <TextBlock Text="{x:Bind ScoreLine}" FontFamily="{StaticResource BrandFont}" FontSize="17"
+                             FontWeight="Bold" Foreground="{StaticResource RedBrightBrush}" HorizontalAlignment="Right" />
+                  <TextBlock Text="{x:Bind StatusLine}" Style="{StaticResource MutedText}" HorizontalAlignment="Right" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ListView.ItemTemplate>
+      </ListView>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

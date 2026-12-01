@@ -1,0 +1,53 @@
+name: Build Tucker AI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore src/TuckerAI.App/TuckerAI.App.csproj && dotnet restore tests/TuckerAI.Tests/TuckerAI.Tests.csproj
+
+      - name: Run engine tests
+        run: dotnet test tests/TuckerAI.Tests/TuckerAI.Tests.csproj -c Release --logger "console;verbosity=minimal" --no-restore
+
+      - name: Generate brand assets (icon, splash, interface sounds)
+        run: dotnet run --project src/TuckerAI.Tools -c Release --no-restore -- gen --out "src/TuckerAI.App/Assets"
+
+      - name: Publish app (self-contained x64)
+        run: dotnet publish src/TuckerAI.App/TuckerAI.App.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -o "$env:GITHUB_WORKSPACE/publish"
+
+      - name: Build installer (Inno Setup)
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer/TuckerAI.iss
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: TuckerAI-Windows-x64
+          path: |
+            publish/
+            installer/Output/TuckerAI-Setup-1.0.0.exe
+
+      - name: Create release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$env:GITHUB_REF_NAME" installer/Output/TuckerAI-Setup-1.0.0.exe --title "Tucker AI $env:GITHUB_REF_NAME" --notes "Tucker AI installer for Windows 11 x64. Download and run the setup executable."

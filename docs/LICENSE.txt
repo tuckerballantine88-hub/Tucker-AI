@@ -1,0 +1,45 @@
+TUCKER AI — LICENSE AND LEGAL INFORMATION
+
+Tucker AI application code: Copyright (c) 2025 Tucker AI. Released for
+personal use. Research and prediction software only.
+
+THIS SOFTWARE IS A RESEARCH AND PREDICTION TOOL. IT DOES NOT PLACE BETS,
+SUBMIT ORDERS, OR EXECUTE TRANSACTIONS OF ANY KIND.
+
+1. NO FINANCIAL ADVICE
+All probabilities, projections, simulations and market comparisons shown by
+Tucker AI are statistical estimates, not guarantees or financial advice.
+Simulation output cannot predict real-world outcomes with certainty. Every
+wagering decision remains yours alone. Past model performance does not
+guarantee future results.
+
+2. RESPONSIBLE GAMBLING
+Gambling involves financial risk. Never wager money you cannot afford to
+lose. Do not chase losses. If gambling stops being entertainment, help is
+available: the National Problem Gambling Helpline (United States) can be
+reached by calling or texting 1-800-GAMBLER. Verify local resources in
+your area.
+
+3. THIRD-PARTY DATA
+Tucker AI reads publicly available data from third-party sources (including
+NFL-related public APIs, RSS feeds and Kalshi public market data). That data
+remains the property of its providers and is shown with source attribution.
+Tucker AI is not affiliated with, endorsed by, or sponsored by the NFL, any
+NFL team, ESPN, Kalshi, or any data provider. No data source is guaranteed
+to be accurate, complete or continuously available.
+
+4. FONT LICENSE
+The Exo 2 typeface bundled with this application is licensed under the SIL
+Open Font License 1.1 (see OFL-License-Exo2.txt bundled with the source).
+It may be freely used and redistributed under that license.
+
+5. INTERFACE SOUNDS
+All interface sounds bundled with this application are original synthesized
+audio created for Tucker AI. They are not copied from PlayStation or any
+commercial product.
+
+6. WARRANTY DISCLAIMER
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE, INCLUDING WAGERING
+LOSSES.

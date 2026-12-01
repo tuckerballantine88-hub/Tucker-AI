@@ -1,0 +1,52 @@
+<Page
+    x:Class="TuckerAI.App.Pages.LiveGamesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:core="using:TuckerAI.Core">
+
+  <ScrollViewer Padding="28,22,28,22">
+    <StackPanel Spacing="10">
+      <TextBlock Text="LIVE GAMES" Style="{StaticResource PageTitle}" />
+      <TextBlock Style="{StaticResource MutedText}"
+                 Text="Scores update automatically when reliable live data is available. Open any game for its full Game Center, live projections and markets." />
+
+      <ListView x:Name="GamesList" SelectionMode="Single" SelectionChanged="GamesList_SelectionChanged">
+        <ListView.ItemTemplate>
+          <DataTemplate x:DataType="core:Game">
+            <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
+              <Grid ColumnSpacing="18">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{x:Bind MatchupLabel}" FontFamily="{StaticResource BrandFont}" FontSize="18"
+                             FontWeight="SemiBold" Foreground="{StaticResource WhiteBrush}" />
+                  <TextBlock Text="{x:Bind KickoffLine}" Style="{StaticResource MutedText}" />
+                  <TextBlock Text="{x:Bind Venue}" Style="{StaticResource MutedText}" Opacity="0.7" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                  <TextBlock Text="{x:Bind ScoreLine}" FontFamily="{StaticResource BrandFont}" FontSize="26"
+                             FontWeight="Bold" Foreground="{StaticResource RedBrightBrush}" />
+                  <TextBlock Text="{x:Bind StatusLine}" Style="{StaticResource MutedText}" HorizontalAlignment="Center" />
+                </StackPanel>
+                <Button Grid.Column="2" Content="Open Game Center" Style="{StaticResource AccentButton}"
+                        VerticalAlignment="Center" Tag="{x:Bind Id}" Click="OpenGame_Click" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ListView.ItemTemplate>
+      </ListView>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="4">
+          <TextBlock Text="TUCKER'S LIVE VIEW" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <TextBlock x:Name="LiveSummaryText" Style="{StaticResource BodyText}"
+                     Text="Tucker watches live games and reruns projections when meaningful information arrives." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

@@ -1,0 +1,55 @@
+<Page
+    x:Class="TuckerAI.App.Pages.WhatIfPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <ScrollViewer Padding="28,22,28,22">
+    <StackPanel Spacing="10">
+      <StackPanel Orientation="Horizontal" Spacing="14">
+        <TextBlock Text="WHAT-IF LAB" Style="{StaticResource PageTitle}" />
+        <Button Content="Run comparison" Style="{StaticResource AccentButton}" Click="Run_Click" />
+      </StackPanel>
+      <TextBlock Style="{StaticResource MutedText}"
+                 Text="HYPOTHETICAL SCENARIOS ONLY. Toggling a scenario does not change live projections and is never presented as news - it simply reruns the model with the change applied so you can see what it would mean." />
+
+      <ComboBox x:Name="GameCombo" Width="340" SelectionChanged="Game_SelectionChanged" />
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="8">
+          <TextBlock Text="SCENARIOS" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <Grid ColumnSpacing="30" RowSpacing="6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="6" Grid.Column="0">
+              <CheckBox x:Name="QbOutHome" Content="Home QB unavailable" />
+              <CheckBox x:Name="Rb1OutHome" Content="Home RB1 unavailable" />
+              <CheckBox x:Name="Wr1OutHome" Content="Home WR1 unavailable" />
+              <CheckBox x:Name="OlInjuryHome" Content="Home offensive-line injuries" />
+            </StackPanel>
+            <StackPanel Spacing="6" Grid.Column="1">
+              <CheckBox x:Name="QbOutAway" Content="Away QB unavailable" />
+              <CheckBox x:Name="Rb1OutAway" Content="Away RB1 unavailable" />
+              <CheckBox x:Name="Wr1OutAway" Content="Away WR1 unavailable" />
+              <CheckBox x:Name="OlInjuryAway" Content="Away offensive-line injuries" />
+            </StackPanel>
+          </Grid>
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <CheckBox x:Name="WeatherWorse" Content="Weather turns significantly worse" />
+            <CheckBox x:Name="SlowPace" Content="Slow-paced game" />
+            <CheckBox x:Name="HomeTrailing" Content="Home team plays from behind (more passing)" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="COMPARISON" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <TextBlock x:Name="ComparisonText" Style="{StaticResource BodyText}"
+                     Text="Tucker runs the baseline and the scenario side by side. Differences show which players and probabilities would move." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

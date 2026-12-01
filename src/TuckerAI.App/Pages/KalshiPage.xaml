@@ -1,0 +1,35 @@
+<Page
+    x:Class="TuckerAI.App.Pages.KalshiPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:core="using:TuckerAI.Core">
+
+  <ScrollViewer Padding="28,22,28,22">
+    <StackPanel Spacing="10">
+      <StackPanel Orientation="Horizontal" Spacing="14">
+        <TextBlock Text="KALSHI MARKETS" Style="{StaticResource PageTitle}" />
+        <Button Content="Refresh markets" Style="{StaticResource AccentButton}" Click="Refresh_Click" />
+      </StackPanel>
+      <TextBlock Style="{StaticResource MutedText}"
+                 Text="Read-only public market data. Tucker never places orders and never needs an account. Bid/ask, volume and closing times come from Kalshi's public API; last-traded prices are never confused with executable prices." />
+      <TextBlock x:Name="StatusText" Style="{StaticResource MutedText}" Text="Checking Kalshi public API..." />
+
+      <ListView x:Name="MarketsList" SelectionMode="None">
+        <ListView.ItemTemplate>
+          <DataTemplate x:DataType="core:KalshiMarket">
+            <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="16,10" Margin="0,0,0,8">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{x:Bind Title}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+                <TextBlock Text="{x:Bind Ticker}" Style="{StaticResource MutedText}" Opacity="0.8" />
+                <TextBlock Text="{x:Bind DisplayLine}" Style="{StaticResource MutedText}" />
+                <TextBlock Text="{x:Bind CloseLine}" Style="{StaticResource MutedText}" Opacity="0.8" />
+                <TextBlock Text="{x:Bind RulesPrimary}" Style="{StaticResource MutedText}" Opacity="0.7" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ListView.ItemTemplate>
+      </ListView>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

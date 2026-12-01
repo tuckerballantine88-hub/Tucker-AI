@@ -1,0 +1,47 @@
+<Page
+    x:Class="TuckerAI.App.Pages.PlayersPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:core="using:TuckerAI.Core">
+
+  <ScrollViewer Padding="28,22,28,22">
+    <StackPanel Spacing="10">
+      <TextBlock Text="PLAYER INTELLIGENCE" Style="{StaticResource PageTitle}" />
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <ComboBox x:Name="TeamCombo" Width="220" SelectionChanged="Team_SelectionChanged" />
+        <Button Content="Load roster" Style="{StaticResource AccentButton}" Click="LoadRoster_Click" />
+        <Button Content="Refresh teams" Style="{StaticResource ChipButton}" Click="RefreshTeams_Click" />
+      </StackPanel>
+      <TextBlock x:Name="StatusText" Style="{StaticResource MutedText}"
+                 Text="Pick a team and load its roster. Player statistics come from ESPN's public game logs - when a stat is unavailable, Tucker says so rather than showing a zero." />
+
+      <ListView x:Name="RosterList" SelectionMode="Single" SelectionChanged="Roster_SelectionChanged">
+        <ListView.ItemTemplate>
+          <DataTemplate x:DataType="core:PlayerProfile">
+            <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+                    BorderThickness="1" CornerRadius="10" Padding="14,8" Margin="0,0,0,6">
+              <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="{x:Bind Position}" Style="{StaticResource MutedText}" />
+                <TextBlock Grid.Column="2" Text="{x:Bind NumberLine}" Style="{StaticResource MutedText}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ListView.ItemTemplate>
+      </ListView>
+
+      <Border Style="{StaticResource Card}" x:Name="PlayerCard" Visibility="Collapsed">
+        <StackPanel Spacing="6">
+          <TextBlock x:Name="PlayerNameText" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <TextBlock x:Name="ProjectionText" Style="{StaticResource BodyText}" Text="Loading game log..." />
+          <TextBlock x:Name="GameLogText" Style="{StaticResource MutedText}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

@@ -1,0 +1,40 @@
+<Page
+    x:Class="TuckerAI.App.Pages.PerformancePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <ScrollViewer Padding="28,22,28,22">
+    <StackPanel Spacing="10">
+      <StackPanel Orientation="Horizontal" Spacing="14">
+        <TextBlock Text="PERFORMANCE CENTER" Style="{StaticResource PageTitle}" />
+        <Button x:Name="RefreshButton" Content="Recalculate" Style="{StaticResource ChipButton}" Click="Refresh_Click" />
+        <Button x:Name="BacktestButton" Content="Run backtest" Style="{StaticResource AccentButton}" Click="Backtest_Click" />
+      </StackPanel>
+      <TextBlock Style="{StaticResource MutedText}"
+                 Text="Tucker earns trust through transparent performance. Live settled predictions and historical backtests are always reported separately - never combined into one misleading number. Weak performance is never hidden." />
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="LIVE PREDICTION RECORD (settled predictions only)" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <TextBlock x:Name="LiveMetricsText" Style="{StaticResource BodyText}" Text="No settled predictions yet. Predictions settle automatically once their games finish." />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="BY PROBABILITY BAND" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <TextBlock x:Name="BandsText" Style="{StaticResource BodyText}" Text="Bands appear once enough predictions settle." />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="HISTORICAL BACKTEST (chronological, leakage-safe)" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <ProgressBar x:Name="BacktestProgress" IsIndeterminate="True" Visibility="Collapsed" />
+          <TextBlock x:Name="BacktestText" Style="{StaticResource BodyText}"
+                     Text="The backtest rebuilds team ratings strictly from games completed BEFORE each test game (no future data), simulates it, and compares against the 'always pick home' baseline using nflverse historical results." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

@@ -1,0 +1,20 @@
+{
+  "events": [
+    {
+      "id": "401547321",
+      "name": "KC @ BUF",
+      "date": "2025-10-01T20:15:00Z",
+      "opponent": "@ BUF",
+      "labels": ["CMP/ATT", "YDS", "AVG", "TD", "INT", "SACK", "QBR", "RTG"],
+      "stats": ["27/35", "312", "8.9", "3", "1", "1-8", "88.4", "132.4"]
+    },
+    {
+      "id": "401547322",
+      "name": "KC vs DET",
+      "date": "2025-09-28T17:00:00Z",
+      "opponent": "vs DET",
+      "labels": ["CMP/ATT", "YDS", "AVG", "TD", "INT", "SACK", "QBR", "RTG"],
+      "stats": ["24/33", "265", "8.0", "2", "0", "2-14", "75.2", "118.9"]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "week": { "number": 5 },
+  "seasontype": 2,
+  "events": [
+    {
+      "id": "401547417",
+      "date": "2025-10-05T17:00:00Z",
+      "competitions": [
+        {
+          "competitors": [
+            { "homeAway": "away", "score": "21", "records": [ { "type": "total", "summary": "3-2" } ], "team": { "id": "12", "displayName": "Arizona Cardinals", "abbreviation": "ARI", "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/ari.png" } },
+            { "homeAway": "home", "score": "27", "records": [ { "type": "total", "summary": "4-1" } ], "team": { "id": "9", "displayName": "Tennessee Titans", "abbreviation": "TEN", "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/ten.png" } }
+          ],
+          "status": { "type": { "state": "post", "name": "STATUS_FINAL", "period": 4, "displayClock": "0:00" } }
+        }
+      ],
+      "venue": { "fullName": "Nissan Stadium", "city": "Nashville" }
+    },
+    {
+      "id": "401547418",
+      "date": "2025-10-05T21:05:00Z",
+      "competitions": [
+        {
+          "competitors": [
+            { "homeAway": "away", "score": "10", "team": { "id": "21", "displayName": "Houston Texans", "abbreviation": "HOU", "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png" } },
+            { "homeAway": "home", "score": "13", "team": { "id": "10", "displayName": "New York Jets", "abbreviation": "NYJ", "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/nyj.png" } }
+          ],
+          "status": { "type": { "state": "in", "name": "STATUS_IN_PROGRESS", "period": 3, "displayClock": "5:32" } }
+        }
+      ],
+      "venue": { "fullName": "MetLife Stadium", "city": "East Rutherford" },
+      "weather": { "displayValue": "Partly cloudy, 66F" }
+    },
+    {
+      "id": "401547419",
+      "date": "2025-10-06T00:15:00Z",
+      "competitions": [
+        {
+          "competitors": [
+            { "homeAway": "away", "score": "0", "team": { "id": "16", "displayName": "Kansas City Chiefs", "abbreviation": "KC", "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/kc.png" } },
+            { "homeAway": "home", "score": "0", "team": { "id": "8", "displayName": "Buffalo Bills", "abbreviation": "BUF", "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png" } }
+          ],
+          "status": { "type": { "state": "pre", "name": "STATUS_SCHEDULED", "period": 0, "displayClock": "" } }
+        }
+      ]
+    }
+  ]
+}
