@@ -56,7 +56,7 @@ public class MarketMathTests
         Assert.Equal("No Bet", MarketMath.Classify(0.8, 45, spreadCents: 2, volume: 10, live: false));
         // Good edge, good liquidity, tight spread -> qualifies.
         var cls = MarketMath.Classify(0.8, 45, spreadCents: 3, volume: 50000, live: false);
-        Assert.Contains(cls, s => s == "Strong Candidate" || s == "Worth Investigating");
+        Assert.True(cls == "Strong Candidate" || cls == "Worth Investigating", $"unexpected classification: {cls}");
         // No edge -> No Bet.
         Assert.Equal("No Bet", MarketMath.Classify(0.45, 45, spreadCents: 3, volume: 50000, live: false));
     }
