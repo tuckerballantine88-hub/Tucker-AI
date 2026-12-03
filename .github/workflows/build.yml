@@ -29,9 +29,9 @@ jobs:
 
       - name: Restore
         run: |
+          dotnet restore src/TuckerAI.App/TuckerAI.App.csproj
           dotnet restore src/TuckerAI.Tools/TuckerAI.Tools.csproj
           dotnet restore tests/TuckerAI.Tests/TuckerAI.Tests.csproj
-          msbuild src/TuckerAI.App/TuckerAI.App.csproj /restore /p:Configuration=Release /p:Platform=x64 /v:minimal
 
       - name: Run engine tests
         run: dotnet test tests/TuckerAI.Tests/TuckerAI.Tests.csproj -c Release --logger "console;verbosity=minimal" --no-restore

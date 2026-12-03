@@ -12,7 +12,6 @@ public sealed partial class GameCenterPage : Page
     private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private Game? _game;
     private SimResult? _lastSim;
-    private double _askMarketPriceCents;
 
     public GameCenterPage()
     {

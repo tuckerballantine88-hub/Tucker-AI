@@ -25,7 +25,7 @@ public sealed partial class LiveIntelligencePage : Page
 
     private void Scan_Click(object sender, RoutedEventArgs e) => _ = ScanAsync();
 
-    private async Task ScanAsync()
+    private Task ScanAsync()
     {
         OpportunitiesList.ItemsSource = null;
 
@@ -52,5 +52,7 @@ public sealed partial class LiveIntelligencePage : Page
             Services.Notifier.OnOpportunity(ranked[0]);
         else if (live.Count > 0 && Services.Hub.Markets.Count > 0)
             Services.Notifier.OnNoBet("live scan");
+
+        return Task.CompletedTask;
     }
 }
