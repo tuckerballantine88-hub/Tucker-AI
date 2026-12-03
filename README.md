@@ -12,8 +12,10 @@ any kind. All decisions remain with the user.
 
 ## Installing
 
-1. Download `TuckerAI-Setup-1.0.0.exe` from the latest successful GitHub Actions
-   run (Actions tab → build job → artifacts) or a release tagged `v*`.
+1. Download `TuckerAI-Setup-1.0.0.exe` from the Releases page:
+   https://github.com/tuckerballantine88-hub/Tucker-AI/releases/latest
+   (every green build on `main` refreshes that release asset, and tagged
+   builds publish their own `v*` release).
 2. Run the installer. It installs to Program Files, creates Start Menu and
    desktop shortcuts, and registers an uninstaller.
 3. Launch Tucker AI from the desktop shortcut. The first launch starts a 9-step

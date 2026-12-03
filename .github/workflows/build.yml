@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2022
     defaults:
       run:
         shell: pwsh
@@ -43,20 +43,32 @@ jobs:
         if: failure()
         run: |
           $dir = 'src/TuckerAI.App/obj/x64/Release/net8.0-windows10.0.19041.0'
-          Get-ChildItem $dir -ErrorAction SilentlyContinue | Select-Object Name, Length | Format-Table | Out-String | Write-Host
           $outputJson = Join-Path $dir 'output.json'
           if (Test-Path $outputJson) { Write-Host '==== output.json ===='; Get-Content $outputJson -Raw }
 
-          $pkg = Join-Path $env:USERPROFILE '.nuget/packages/microsoft.windowsappsdk'
-          Get-ChildItem $pkg -Directory -ErrorAction SilentlyContinue | Select-Object Name | Format-Table | Out-String | Write-Host
-          Get-ChildItem $pkg -Recurse -Include 'XamlCompiler*' -ErrorAction SilentlyContinue |
-            Select-Object FullName, Length | Format-Table -AutoSize | Out-String | Write-Host
+          $exe = Join-Path $env:USERPROFILE '.nuget/packages/microsoft.windowsappsdk/1.7.250606001/tools/net472/XamlCompiler.exe'
+          Write-Host "compiler present: $(Test-Path $exe)"
+          if (Test-Path $exe) {
+            Write-Host '==== compiler with no arguments ===='
+            $log = Join-Path $env:TEMP 'noargs.log'
+            & $exe *> $log
+            Write-Host "exit=$LASTEXITCODE"
+            Get-Content $log -Raw
+          }
 
-          Write-Host '==== recent Application log errors ===='
+          $inputJson = Join-Path $dir 'input.json'
+          if (Test-Path $inputJson) {
+            $head = (Get-Content $inputJson -Raw).Substring(0, [Math]::Min(1200, (Get-Item $inputJson).Length))
+            Write-Host '==== input.json (head) ===='
+            Write-Host $head
+          }
+
+          Write-Host '==== .NET Runtime event log ===='
           Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-30)} -ErrorAction SilentlyContinue |
-            Where-Object { $_.LevelDisplayName -in @('Error', 'Warning') } |
-            Select-Object -First 10 TimeCreated, ProviderName, Message |
+            Where-Object { $_.ProviderName -like '*.NET*' } |
+            Select-Object -First 5 TimeCreated, ProviderName, Message |
             Format-List | Out-String | Write-Host
+          Write-Host "OS: $([Environment]::OSVersion.VersionString)"
 
       - name: Publish app (self-contained x64)
         run: dotnet publish src/TuckerAI.App/TuckerAI.App.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -o "$env:GITHUB_WORKSPACE/publish"
