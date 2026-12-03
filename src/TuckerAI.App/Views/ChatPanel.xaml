@@ -17,8 +17,8 @@
     <ListView x:Name="Messages" Grid.Row="1" SelectionMode="None">
       <ListView.ItemTemplate>
         <DataTemplate x:DataType="local:ChatMessage">
-          <Border Background="{x:Bind Bubble}" CornerRadius="12" Padding="12,8" MaxWidth="560"
-                  HorizontalAlignment="{x:Bind Align}" Margin="0,2">
+          <Border Background="#262B34" CornerRadius="12" Padding="12,8" MaxWidth="560"
+                  HorizontalAlignment="Left" Margin="0,2">
             <StackPanel Spacing="3">
               <TextBlock Text="{x:Bind Sender}" FontFamily="{StaticResource BrandFont}" FontSize="12"
                          FontWeight="SemiBold" Foreground="{StaticResource RedBrightBrush}" />
