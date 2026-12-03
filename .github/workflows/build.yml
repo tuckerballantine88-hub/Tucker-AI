@@ -24,11 +24,14 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
       - name: Restore
         run: |
-          dotnet restore src/TuckerAI.App/TuckerAI.App.csproj
           dotnet restore src/TuckerAI.Tools/TuckerAI.Tools.csproj
           dotnet restore tests/TuckerAI.Tests/TuckerAI.Tests.csproj
+          msbuild src/TuckerAI.App/TuckerAI.App.csproj /restore /p:Configuration=Release /p:Platform=x64 /v:minimal
 
       - name: Run engine tests
         run: dotnet test tests/TuckerAI.Tests/TuckerAI.Tests.csproj -c Release --logger "console;verbosity=minimal" --no-restore
@@ -36,94 +39,13 @@ jobs:
       - name: Generate brand assets (icon, splash, interface sounds)
         run: dotnet run --project src/TuckerAI.Tools -c Release --no-restore -- gen --out "src/TuckerAI.App/Assets"
 
-      - name: Compile app (C# + XAML, verbose so compiler errors are visible)
-        run: dotnet build src/TuckerAI.App/TuckerAI.App.csproj -c Release -p:Platform=x64 -v:normal
-
-      - name: Find the XAML file that breaks the compiler
-        if: failure()
-        run: |
-          $dir = 'src/TuckerAI.App/obj/x64/Release/net8.0-windows10.0.19041.0'
-          $inputJson = Join-Path $dir 'input.json'
-          if (-not (Test-Path $inputJson)) { Write-Host 'no input.json'; exit 0 }
-          $exe = Join-Path $env:USERPROFILE '.nuget/packages/microsoft.windowsappsdk/1.7.250606001/tools/net472/XamlCompiler.exe'
-          if (-not (Test-Path $exe)) { Write-Host 'compiler missing'; exit 0 }
-
-          $raw = Get-Content $inputJson -Raw
-
-          function Set-Keep($node, $keep) {
-            if ($node -is [System.Collections.IDictionary]) {
-              foreach ($k in @($node.Keys)) { $node[$k] = Set-Keep $node[$k] $keep }
-              return $node
-            }
-            if ($node -is [System.Collections.IList]) {
-              $items = @($node)
-              if ($items.Count -gt 0) {
-                $withPaths = @($items | Where-Object { $_ -is [System.Collections.IDictionary] -and $_.Contains('FullPath') })
-                if ($withPaths.Count -eq $items.Count) {
-                  $kept = @()
-                  foreach ($it in $items) {
-                    $p = [string]$it['FullPath']
-                    if ($p -like '*.xaml') {
-                      $leaf = Split-Path $p -Leaf
-                      if ($keep -notcontains $leaf) { continue }
-                    }
-                    $kept += , $it
-                  }
-                  return @($kept)
-                }
-              }
-              return $items
-            }
-            return $node
-          }
-
-          function Test-Keep($keep) {
-            $copy = $raw | ConvertFrom-Json -AsHashtable -Depth 20
-            $updated = Set-Keep $copy (@('App.xaml') + $keep)
-            $tmpIn = Join-Path $dir 'bisect.json'
-            $tmpOut = Join-Path $dir 'bisect.out.json'
-            $log = Join-Path $env:TEMP 'bisect.log'
-            if (Test-Path $tmpOut) { Remove-Item $tmpOut -Force }
-            (($updated | ConvertTo-Json -Depth 20 -Compress) | Set-Content -Path $tmpIn -Encoding utf8)
-            & $exe $tmpIn $tmpOut *> $log
-            return [pscustomobject]@{ Exit = $LASTEXITCODE; Log = (Get-Content $log -Raw) }
-          }
-
-          $files = [System.Collections.Generic.List[string]]::new()
-          foreach ($m in [regex]::Matches($raw, '"FullPath":"([^"]*\.xaml)"')) {
-            $leaf = Split-Path (($m.Groups[1].Value) -replace '\\\\', '\') -Leaf
-            if (-not $files.Contains($leaf)) { $files.Add($leaf) }
-          }
-          Write-Host "xaml files: $($files -join ', ')"
-          $pages = @($files | Where-Object { $_ -ne 'App.xaml' })
-
-          $all = Test-Keep $pages
-          Write-Host "every page: exit=$($all.Exit)"
-          if ($all.Exit -eq 0) { Write-Host 'compiles when re-run - not reproducible'; exit 0 }
-
-          $current = $pages
-          while ($current.Count -gt 1) {
-            $half = [int][Math]::Floor($current.Count / 2)
-            $first = @($current[0..($half - 1)])
-            $second = @($current[$half..($current.Count - 1)])
-            $ra = Test-Keep $first
-            if ($ra.Exit -ne 0) { $current = $first; Write-Host "first half fails: $($first -join ', ')"; continue }
-            $rb = Test-Keep $second
-            if ($rb.Exit -ne 0) { $current = $second; Write-Host "second half fails: $($second -join ', ')"; continue }
-            Write-Host "neither half fails alone - it needs two files together: $($current -join ', ')"
-            break
-          }
-
-          Write-Host "==== CULPRIT: $($current -join ', ') ===="
-          $final = Test-Keep $current
-          Write-Host "final exit=$($final.Exit)"
-          Write-Host '==== compiler message ===='
-          Write-Host $final.Log
-          $out = Join-Path $dir 'bisect.out.json'
-          if (Test-Path $out) { Write-Host '==== bisect.out.json ===='; Get-Content $out -Raw }
+      # Visual Studio MSBuild runs the XAML compiler in process; the out-of-process
+      # XamlCompiler.exe that dotnet build uses exits 1 and prints nothing at all.
+      - name: Compile app (C# and XAML)
+        run: msbuild src/TuckerAI.App/TuckerAI.App.csproj /p:Configuration=Release /p:Platform=x64 /v:minimal
 
       - name: Publish app (self-contained x64)
-        run: dotnet publish src/TuckerAI.App/TuckerAI.App.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -o "$env:GITHUB_WORKSPACE/publish"
+        run: msbuild src/TuckerAI.App/TuckerAI.App.csproj /t:Publish /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:PublishDir="$env:GITHUB_WORKSPACE\publish\" /v:minimal
 
       - name: Build installer (Inno Setup)
         run: |
