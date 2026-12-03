@@ -54,9 +54,32 @@ public sealed partial class HomePage : Page
             ApplyFilter(games);
         }
 
-        // Give every upcoming game a real forecast, so the dashboard, the picks
-        // and the prediction history all have honest work to show.
-        await Services.EnsureSimsAsync().ConfigureAwait(true);
+        // Everything that needs no simulation is drawn first, so the dashboard
+        // appears straight away and only the pick fills in behind it.
+        var injuries = Services.Hub.Injuries.Take(6).ToList();
+        InjuriesText.Text = injuries.Count == 0
+            ? "No injury designations in the data yet - reports refresh every few minutes while monitoring is on."
+            : string.Join("\n", injuries.Select(i => $"{i.PlayerName} ({i.TeamAbbr} {i.Position}): {i.Status}" + (i.Confirmed ? "" : " - reported, not yet official")));
+
+        var news = Services.Hub.News.Take(4).ToList();
+        NewsText.Text = news.Count == 0
+            ? Services.Hub.Sources["News feeds"].StatusText
+            : string.Join("\n\n", news.Select(n => $"{n.Title}\n{n.Source} - {n.PublishedUtc.ToLocalTime():MMM d HH:mm}"));
+
+        DataStatusText.Text = Services.Hub.HealthSummary();
+        var last = Services.Hub.LastFullRefreshUtc;
+        LastRefreshText.Text = "Last scoreboard refresh: " + (last == default
+            ? "not yet"
+            : $"{(DateTime.UtcNow - last).TotalMinutes:F0} minutes ago");
+
+        RecordText.Text = BuildRecord();
+
+        // Now give the nearest games a real forecast (this takes a few seconds the
+        // first time, because ratings and rosters are downloaded).
+        if (games.Count > 0)
+            HeadlineWhyText.Text = "Tucker is pulling ratings, rosters and injuries, then simulating every game...";
+
+        await Services.EnsureSimsAsync(4, 6000).ConfigureAwait(true);
 
         var best = Services.BestSelection(out var bestGame);
         if (best is not null && bestGame is not null)
@@ -84,23 +107,6 @@ public sealed partial class HomePage : Page
             HeadlineScoreText.Text = Services.Hub.HealthSummary();
         }
 
-        var injuries = Services.Hub.Injuries.Take(6).ToList();
-        InjuriesText.Text = injuries.Count == 0
-            ? "No injury designations in the data yet - reports refresh every few minutes while monitoring is on."
-            : string.Join("\n", injuries.Select(i => $"{i.PlayerName} ({i.TeamAbbr} {i.Position}): {i.Status}" + (i.Confirmed ? "" : " - reported, not yet official")));
-
-        var news = Services.Hub.News.Take(4).ToList();
-        NewsText.Text = news.Count == 0
-            ? Services.Hub.Sources["News feeds"].StatusText
-            : string.Join("\n\n", news.Select(n => $"{n.Title}\n{n.Source} - {n.PublishedUtc.ToLocalTime():MMM d HH:mm}"));
-
-        DataStatusText.Text = Services.Hub.HealthSummary();
-        var last = Services.Hub.LastFullRefreshUtc;
-        LastRefreshText.Text = "Last scoreboard refresh: " + (last == default
-            ? "not yet"
-            : $"{(DateTime.UtcNow - last).TotalMinutes:F0} minutes ago");
-
-        RecordText.Text = BuildRecord();
         await UpdateTopPicksAsync().ConfigureAwait(true);
     }
 
