@@ -6,7 +6,7 @@
 
   <UserControl.Resources>
     <!-- Blink: gentle, rare, like a real helper thinking -->
-    <Storyboard x:Name="Blink" RepeatBehavior="Forever">
+    <Storyboard x:Key="Blink" RepeatBehavior="Forever">
       <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Eyes"
                                      Storyboard.TargetProperty="(UIElement.RenderTransform).(CompositeTransform.ScaleY)">
         <LinearDoubleKeyFrame Value="1" KeyTime="0:0:0" />
@@ -21,13 +21,13 @@
     </Storyboard>
 
     <!-- Idle bob -->
-    <Storyboard x:Name="Bob" RepeatBehavior="Forever" AutoReverse="True">
+    <Storyboard x:Key="Bob" RepeatBehavior="Forever" AutoReverse="True">
       <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(CompositeTransform.TranslateY)"
                        From="0" To="-3" Duration="0:0:1.4" />
     </Storyboard>
 
     <!-- Excited bob (when Tucker brings news) -->
-    <Storyboard x:Name="BobFast" RepeatBehavior="Forever" AutoReverse="True">
+    <Storyboard x:Key="BobFast" RepeatBehavior="Forever" AutoReverse="True">
       <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(CompositeTransform.TranslateY)"
                        From="0" To="-5" Duration="0:0:0.45" />
     </Storyboard>
