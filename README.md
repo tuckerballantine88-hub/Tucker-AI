@@ -54,17 +54,22 @@ model is identified in About; "Tucker AI" is the assistant identity.
 
 ## Building from source
 
-GitHub Actions (`.github/workflows/build.yml`) on `windows-latest`:
+GitHub Actions (`.github/workflows/build.yml`) on `windows-2022`:
 restore → run engine tests (xUnit) → generate brand assets (`TuckerAI.Tools`:
-icon, splash, sounds) → self-contained publish (win-x64) → Inno Setup installer
-→ artifact upload (release on `v*` tags).
+icon, splash, sounds) → compile and self-contained publish with Visual Studio
+MSBuild (win-x64) → Inno Setup installer → installer attached to the `v1.0.0`
+release.
 
-Locally (Windows + .NET 8 SDK + Windows App SDK workload):
+The app is built with Visual Studio's `MSBuild.exe`, not `dotnet build`: the
+out-of-process XAML compiler that `dotnet build` starts exits with code 1 and
+prints no diagnostics at all, while MSBuild runs the same compiler in process.
+
+Locally (Windows 11 + .NET 8 SDK + Visual Studio 2022 Build Tools + Inno Setup 6):
 
 ```
 dotnet test tests/TuckerAI.Tests/TuckerAI.Tests.csproj
 dotnet run --project src/TuckerAI.Tools -- gen --out src/TuckerAI.App/Assets
-dotnet publish src/TuckerAI.App/TuckerAI.App.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -o publish
+msbuild src/TuckerAI.App/TuckerAI.App.csproj /t:Publish /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:PublishDir=<repo>\publish\
 "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer/TuckerAI.iss
 ```
 
