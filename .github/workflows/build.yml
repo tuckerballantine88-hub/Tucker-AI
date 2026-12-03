@@ -78,13 +78,13 @@ jobs:
           }
 
           function Test-Keep($keep) {
-            $copy = $raw | ConvertFrom-Json -AsHashtable -Depth 200
+            $copy = $raw | ConvertFrom-Json -AsHashtable -Depth 20
             $updated = Set-Keep $copy (@('App.xaml') + $keep)
             $tmpIn = Join-Path $dir 'bisect.json'
             $tmpOut = Join-Path $dir 'bisect.out.json'
             $log = Join-Path $env:TEMP 'bisect.log'
             if (Test-Path $tmpOut) { Remove-Item $tmpOut -Force }
-            (($updated | ConvertTo-Json -Depth 200 -Compress) | Set-Content -Path $tmpIn -Encoding utf8)
+            (($updated | ConvertTo-Json -Depth 20 -Compress) | Set-Content -Path $tmpIn -Encoding utf8)
             & $exe $tmpIn $tmpOut *> $log
             return [pscustomobject]@{ Exit = $LASTEXITCODE; Log = (Get-Content $log -Raw) }
           }

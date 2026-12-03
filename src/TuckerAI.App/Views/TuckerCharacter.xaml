@@ -4,34 +4,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Width="84" Height="96">
 
-  <UserControl.Resources>
-    <!-- Blink: gentle, rare, like a real helper thinking -->
-    <Storyboard x:Key="Blink" RepeatBehavior="Forever">
-      <DoubleAnimationUsingKeyFrames Storyboard.TargetName="EyesTransform" Storyboard.TargetProperty="ScaleY">
-        <LinearDoubleKeyFrame Value="1" KeyTime="0:0:0" />
-        <LinearDoubleKeyFrame Value="1" KeyTime="0:0:2.6" />
-        <LinearDoubleKeyFrame Value="0.08" KeyTime="0:0:2.72" />
-        <LinearDoubleKeyFrame Value="1" KeyTime="0:0:2.84" />
-        <LinearDoubleKeyFrame Value="1" KeyTime="0:0:5.2" />
-        <LinearDoubleKeyFrame Value="0.08" KeyTime="0:0:5.32" />
-        <LinearDoubleKeyFrame Value="1" KeyTime="0:0:5.44" />
-        <LinearDoubleKeyFrame Value="1" KeyTime="0:0:8" />
-      </DoubleAnimationUsingKeyFrames>
-    </Storyboard>
-
-    <!-- Idle bob -->
-    <Storyboard x:Key="Bob" RepeatBehavior="Forever" AutoReverse="True">
-      <DoubleAnimation Storyboard.TargetName="RootTransform" Storyboard.TargetProperty="TranslateY"
-                       From="0" To="-3" Duration="0:0:1.4" />
-    </Storyboard>
-
-    <!-- Excited bob (when Tucker brings news) -->
-    <Storyboard x:Key="BobFast" RepeatBehavior="Forever" AutoReverse="True">
-      <DoubleAnimation Storyboard.TargetName="RootTransform" Storyboard.TargetProperty="TranslateY"
-                       From="0" To="-5" Duration="0:0:0.45" />
-    </Storyboard>
-  </UserControl.Resources>
-
   <Grid x:Name="Root" Width="84" Height="96" PointerPressed="Root_PointerPressed">
     <Grid.RenderTransform>
       <CompositeTransform x:Name="RootTransform" />
