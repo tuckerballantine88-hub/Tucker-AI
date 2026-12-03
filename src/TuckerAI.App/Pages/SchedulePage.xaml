@@ -29,7 +29,7 @@
                   <TextBlock Text="{x:Bind MatchupLabel}" FontFamily="{StaticResource BrandFont}" FontSize="16"
                              FontWeight="SemiBold" Foreground="{StaticResource WhiteBrush}" />
                   <TextBlock Text="{x:Bind KickoffLine}" Style="{StaticResource MutedText}" />
-                  <TextBlock x:Name="Venue" Text="{x:Bind Venue}" Style="{StaticResource MutedText}" Opacity="0.7" />
+                  <TextBlock Text="{x:Bind Venue}" Style="{StaticResource MutedText}" Opacity="0.7" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4" HorizontalAlignment="Right">
                   <TextBlock Text="{x:Bind ScoreLine}" FontFamily="{StaticResource BrandFont}" FontSize="17"

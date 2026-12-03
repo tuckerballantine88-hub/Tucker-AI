@@ -39,6 +39,16 @@ jobs:
       - name: Compile app (C# + XAML, verbose so compiler errors are visible)
         run: dotnet build src/TuckerAI.App/TuckerAI.App.csproj -c Release -p:Platform=x64 -v:normal
 
+      - name: Show XAML compiler diagnostics (on failure)
+        if: failure()
+        run: |
+          $files = Get-ChildItem -Path src/TuckerAI.App/obj -Recurse -Filter output.json -ErrorAction SilentlyContinue
+          if (-not $files) { Write-Host "No output.json was produced." }
+          foreach ($f in $files) {
+            Write-Host "==== $($f.FullName) ===="
+            Get-Content $f.FullName -Raw
+          }
+
       - name: Publish app (self-contained x64)
         run: dotnet publish src/TuckerAI.App/TuckerAI.App.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -o "$env:GITHUB_WORKSPACE/publish"
 
@@ -53,8 +63,16 @@ jobs:
           name: TuckerAI-Setup
           path: installer/Output/TuckerAI-Setup-1.0.0.exe
 
-      - name: Create release
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Publish download link (GitHub release)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "$env:GITHUB_REF_NAME" installer/Output/TuckerAI-Setup-1.0.0.exe --title "Tucker AI $env:GITHUB_REF_NAME" --notes "Tucker AI installer for Windows 11 x64. Download and run the setup executable."
+        run: |
+          $tag = if ($env:GITHUB_REF -like 'refs/tags/*') { $env:GITHUB_REF_NAME } else { 'v1.0.0' }
+          $asset = 'installer/Output/TuckerAI-Setup-1.0.0.exe'
+          gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $asset --repo $env:GITHUB_REPOSITORY --clobber
+          } else {
+            gh release create $tag $asset --repo $env:GITHUB_REPOSITORY --title "Tucker AI $tag" --notes "Tucker AI for Windows 11 x64. Download TuckerAI-Setup-1.0.0.exe and run it - it installs, creates the desktop and Start Menu shortcuts, and needs no Python or extra setup."
+          }
+          Write-Host "Download page: $(gh release view $tag --repo $env:GITHUB_REPOSITORY --json url -q .url)"
