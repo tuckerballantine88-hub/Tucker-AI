@@ -29,6 +29,13 @@
 
       <Border Style="{StaticResource Card}">
         <StackPanel Spacing="6">
+          <TextBlock Text="CONFIDENCE CHECK" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <TextBlock x:Name="ConfidenceText" Style="{StaticResource BodyText}" Text="Tucker grades every finished game, then checks whether its stronger picks really hit more often." />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel Spacing="6">
           <TextBlock Text="HISTORICAL BACKTEST (chronological, leakage-safe)" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
           <ProgressBar x:Name="BacktestProgress" IsIndeterminate="True" Visibility="Collapsed" />
           <TextBlock x:Name="BacktestText" Style="{StaticResource BodyText}"

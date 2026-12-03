@@ -134,15 +134,14 @@ public sealed partial class GameCenterPage : Page
     private void RenderSim(SimResult sim)
     {
         SimResultsText.Text =
-            $"{sim.Matchup} - {sim.ScenarioLabel}\n" +
-            $"Home win: {sim.HomeWinProb:P0}   |   Away win: {sim.AwayWinProb:P0}\n" +
-            $"Expected score: {sim.ExpectedHome:F1} - {sim.ExpectedAway:F1} (median {sim.MedianHome:F0}-{sim.MedianAway:F0})\n" +
-            $"Total: {sim.TotalMean:F1}   |   P(home by 3+): {sim.HomeCoverMinus3Prob:P0}   |   P(total over 44.5): {sim.TotalOver44Prob:P0}\n\n" +
+            (_game is null ? "" : Explain.Pick(_game, sim) + "\n\n") +
+            $"Expected score: {sim.ExpectedAway:F1} - {sim.ExpectedHome:F1} (median {sim.MedianAway:F0}-{sim.MedianHome:F0}, total {sim.TotalMean:F1})\n" +
+            $"Home wins by 3+: {sim.HomeCoverMinus3Prob:P0}   |   total over 44.5: {sim.TotalOver44Prob:P0}\n\n" +
             sim.Assumptions;
 
         SimDiagnosticsText.Text =
-            $"Diagnostics: {sim.Count:N0} trials, seed {sim.Seed} (reproducible), completed in {sim.DurationMs:N0} ms, model {sim.ModelVersion}. " +
-            "Sampling uncertainty narrows with more trials, but model uncertainty - the quality of inputs - is what truly limits accuracy.";
+            $"Seed {sim.Seed} (reproducible) - {sim.Count:N0} trials - {sim.DurationMs:N0} ms - model {sim.ModelVersion}. " +
+            "Sampling uncertainty narrows with more trials; model uncertainty - the quality of the inputs - is what truly limits accuracy.";
 
         PlayerList.ItemsSource = sim.Players
             .Where(p => p.Histograms.Count > 0)

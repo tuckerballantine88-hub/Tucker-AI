@@ -33,7 +33,7 @@ public sealed partial class SettingsPage : Page
             (Services.Brain.AvailableModels.Count > 0 ? $" - available models: {string.Join(", ", Services.Brain.AvailableModels.Take(5))}" : "");
 
         AboutText.Text =
-            $"Tucker AI 1.0.1 - The Ultimate NFL Intelligence System\n" +
+            $"Tucker AI 1.1.0 - The Ultimate NFL Intelligence System\n" +
             $"Local AI: {(Services.Brain.OllamaAvailable ? Services.Brain.Model + " via Ollama" : "Guide Mode (data-grounded, offline)")}\n" +
             $"Statistical engine: {MonteCarloEngine.ModelVersion}\n" +
             $"Typography: Exo 2 (SIL Open Font License 1.1 - see bundled license)\n" +
@@ -75,6 +75,42 @@ public sealed partial class SettingsPage : Page
             _ => TuckerNotifier.AlertPreference.ImportantAndCritical
         };
         Services.Db.SetSetting("alert_pref", Services.Notifier.Preference.ToString());
+    }
+
+    /// <summary>
+    /// Installs the free local AI runtime (Ollama) for the user: it downloads the
+    /// official installer and runs it silently, then asks for Detect. Nothing is
+    /// required beforehand and no paid service is involved.
+    /// </summary>
+    private void InstallAi_Click(object sender, RoutedEventArgs e)
+    {
+        AiStatusText.Text = "Downloading the free Ollama runtime - this can take a few minutes...";
+        try
+        {
+            var script = Path.Combine(Path.GetTempPath(), "tucker-install-ai.ps1");
+            File.WriteAllText(script,
+                "$ProgressPreference='SilentlyContinue'\n" +
+                "Invoke-WebRequest 'https://ollama.com/download/OllamaSetup.exe' -OutFile \"$env:TEMP\\OllamaSetup.exe\"\n" +
+                "Start-Process \"$env:TEMP\\OllamaSetup.exe\" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait\n");
+
+            var psi = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = $"-NoProfile -ExecutionPolicy Bypass -File \"{script}\"",
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            System.Diagnostics.Process.Start(psi);
+
+            AiStatusText.Text = "Ollama is installing. When it finishes, press Detect now, then run " +
+                                "'ollama pull llama3.1:8b' once (or a smaller model) to download the model.";
+            Services.Log("Settings: started the Ollama installer");
+        }
+        catch (Exception ex)
+        {
+            AiStatusText.Text = $"Could not start the installer: {ex.Message}. You can also install Ollama yourself from ollama.com.";
+            Services.Log("Settings: Ollama install failed: " + ex.Message);
+        }
     }
 
     private void SaveModel_Click(object sender, RoutedEventArgs e)

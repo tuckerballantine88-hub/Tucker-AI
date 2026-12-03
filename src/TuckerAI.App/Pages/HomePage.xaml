@@ -5,20 +5,35 @@
     xmlns:core="using:TuckerAI.Core">
 
   <ScrollViewer Padding="28,22,28,22">
-    <StackPanel Spacing="10">
+    <StackPanel Spacing="12">
       <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
         <TextBlock Text="NFL COMMAND CENTER" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
         <Button Content="Refresh" Style="{StaticResource ChipButton}" Click="Refresh_Click" VerticalAlignment="Center" />
-        <ComboBox x:Name="FilterCombo" SelectionChanged="Filter_SelectionChanged" SelectedIndex="0">
-          <ComboBoxItem Content="All Games" />
-          <ComboBoxItem Content="Live Now" />
+        <ComboBox x:Name="FilterCombo" SelectionChanged="Filter_SelectionChanged" SelectedIndex="0" VerticalAlignment="Center">
+          <ComboBoxItem Content="All games" />
+          <ComboBoxItem Content="Live now" />
           <ComboBoxItem Content="Upcoming" />
           <ComboBoxItem Content="Completed" />
         </ComboBox>
       </StackPanel>
-      <TextBlock Text="Click any game to open its Game Center. Click Tucker (bottom right) any time for plain-English explanations."
+      <TextBlock Text="Everything Tucker knows on one screen. Click any game for its Game Center, or Tucker (bottom right) to chat."
                  Style="{StaticResource MutedText}" />
 
+      <!-- Headline pick -->
+      <Border Style="{StaticResource Card}" Background="{StaticResource HeroBrush}" BorderThickness="0">
+        <StackPanel Spacing="6">
+          <TextBlock Text="TUCKER'S HEADLINE PICK" FontFamily="{StaticResource BrandFont}" FontSize="12"
+                     FontWeight="SemiBold" Foreground="{StaticResource WhiteBrush}" Opacity="0.85" />
+          <TextBlock x:Name="HeadlinePickText" FontFamily="{StaticResource BrandFont}" FontSize="22" FontWeight="Bold"
+                     Foreground="{StaticResource WhiteBrush}" TextWrapping="Wrap"
+                     Text="Working out tonight's best game..." />
+          <TextBlock x:Name="HeadlineWhyText" Style="{StaticResource BodyText}" TextWrapping="Wrap"
+                     Text="Tucker pulls the latest scores, injuries and ratings, then simulates every upcoming game." />
+          <TextBlock x:Name="HeadlineScoreText" Style="{StaticResource MutedText}" />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="GAMES" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
       <ListView x:Name="GamesList" SelectionMode="Single" SelectionChanged="GamesList_SelectionChanged">
         <ListView.ItemsPanel>
           <ItemsPanelTemplate>
@@ -60,12 +75,13 @@
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto" />
           <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <Border Style="{StaticResource Card}" Grid.Row="0" Grid.Column="0">
           <StackPanel Spacing="6">
-            <TextBlock Text="TUCKER'S TOP PICKS PREVIEW" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
-            <TextBlock x:Name="TopPicksText" Style="{StaticResource BodyText}" Text="Scanning available markets..." />
+            <TextBlock Text="TUCKER'S TOP PICKS" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+            <TextBlock x:Name="TopPicksText" Style="{StaticResource BodyText}" Text="Scanning tonight's games..." />
             <Button Content="Open Top Picks" Style="{StaticResource ChipButton}" Click="OpenPicks_Click" />
           </StackPanel>
         </Border>
@@ -85,6 +101,14 @@
         </Border>
 
         <Border Style="{StaticResource Card}" Grid.Row="1" Grid.Column="1">
+          <StackPanel Spacing="6">
+            <TextBlock Text="TUCKER'S RECORD" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+            <TextBlock x:Name="RecordText" Style="{StaticResource BodyText}" Text="No settled predictions yet." />
+            <Button Content="Open Performance Center" Style="{StaticResource ChipButton}" Click="OpenPerformance_Click" />
+          </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Grid.Row="2" Grid.ColumnSpan="2">
           <StackPanel Spacing="6">
             <TextBlock Text="DATA SOURCE HEALTH" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
             <TextBlock x:Name="DataStatusText" Style="{StaticResource BodyText}" Text="Checking sources..." />

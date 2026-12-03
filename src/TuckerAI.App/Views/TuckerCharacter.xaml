@@ -12,37 +12,35 @@
     <!-- Soft shadow -->
     <Ellipse Width="66" Height="10" Fill="#33000000" VerticalAlignment="Bottom" Margin="0,0,0,-2" />
 
-    <!-- Body: smooth white, rounded, friendly -->
-    <Ellipse Width="72" Height="66" VerticalAlignment="Top" Margin="0,6"
-             Fill="#FDFCF8" Stroke="#C9C4B6" StrokeThickness="2" />
+    <!-- Long brown 2010s hair: volume over the head and falling at the sides -->
+    <Path Fill="#6B4122"
+          Data="M 8 44 C 4 20, 22 6, 44 6 C 66 6, 80 20, 76 46 L 70 46 C 72 28, 62 18, 44 17 C 26 16, 14 26, 14 44 Z" />
+    <Path Fill="#5A351C" Data="M 9 42 C 6 30, 10 20, 18 14 L 26 20 C 17 26, 13 33, 14 44 Z" />
 
-    <!-- Gloss -->
-    <Ellipse Width="62" Height="26" VerticalAlignment="Top" Margin="0,9" Opacity="0.5">
-      <Ellipse.Fill>
-        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-          <GradientStop Color="#66FFFFFF" Offset="0" />
-          <GradientStop Color="#00FFFFFF" Offset="1" />
-        </LinearGradientBrush>
-      </Ellipse.Fill>
-    </Ellipse>
+    <!-- Face: bright red, friendly -->
+    <Ellipse Width="70" Height="64" VerticalAlignment="Top" Margin="0,10"
+             Fill="#C4242F" Stroke="#8E1620" StrokeThickness="2" />
+
+    <!-- The fringe: long bangs sweeping right, with the swoosh -->
+    <Path Fill="#7B4A24"
+          Data="M 12 32 C 20 16, 40 10, 56 15 C 66 18, 72 25, 74 33 C 68 26, 57 23, 45 23 C 32 23, 20 26, 12 32 Z" />
+    <Path Fill="#8A5828"
+          Data="M 56 15 C 68 19, 76 28, 74 40 C 71 31, 65 26, 54 23 Z" />
 
     <!-- Eyes -->
-    <Grid x:Name="Eyes" VerticalAlignment="Top" Margin="0,26,0,0" Height="18" Width="72" HorizontalAlignment="Center">
+    <Grid x:Name="Eyes" VerticalAlignment="Top" Margin="0,30,0,0" Height="16" Width="70" HorizontalAlignment="Center">
       <Grid.RenderTransform>
         <CompositeTransform x:Name="EyesTransform" />
       </Grid.RenderTransform>
-      <Ellipse Width="11" Height="15" Fill="#1A1C22" HorizontalAlignment="Left" Margin="20,0,0,0" />
-      <Ellipse Width="11" Height="15" Fill="#1A1C22" HorizontalAlignment="Right" Margin="0,0,20,0" />
-      <Ellipse Width="3.5" Height="4.5" Fill="#FFFFFF" HorizontalAlignment="Left" Margin="21.5,2.5,0,0" />
-      <Ellipse Width="3.5" Height="4.5" Fill="#FFFFFF" HorizontalAlignment="Right" Margin="0,2.5,21.5,0" />
+      <Ellipse Width="13" Height="13" Fill="#FFFFFF" Stroke="#8E1620" StrokeThickness="1" HorizontalAlignment="Left" Margin="18,0,0,0" />
+      <Ellipse Width="13" Height="13" Fill="#FFFFFF" Stroke="#8E1620" StrokeThickness="1" HorizontalAlignment="Right" Margin="0,0,18,0" />
+      <Ellipse Width="6" Height="6" Fill="#221A16" HorizontalAlignment="Left" Margin="21.5,3.5,0,0" />
+      <Ellipse Width="6" Height="6" Fill="#221A16" HorizontalAlignment="Right" Margin="0,3.5,21.5,0" />
     </Grid>
 
-    <!-- Small nose -->
-    <Ellipse Width="5" Height="4" Fill="#C0BBA9" VerticalAlignment="Top" Margin="0,47,0,0" />
-
     <!-- Friendly smile -->
-    <Path Stroke="#1A1C22" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-          VerticalAlignment="Top" Margin="0,50,0,0"
-          Data="M 31 2 Q 42 12 53 2" />
+    <Path Stroke="#3A1216" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+          VerticalAlignment="Top" Margin="0,52,0,0"
+          Data="M 30 2 Q 42 13 54 2" />
   </Grid>
 </UserControl>

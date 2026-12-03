@@ -15,6 +15,9 @@
                          IsBackButtonVisible="Collapsed" IsSettingsVisible="False"
                          SelectionChanged="Nav_SelectionChanged">
       <muxc:NavigationView.MenuItems>
+        <muxc:NavigationViewItem Tag="chat" Content="Chat With Tucker">
+          <muxc:NavigationViewItem.Icon><FontIcon Glyph="&#xE8BD;" /></muxc:NavigationViewItem.Icon>
+        </muxc:NavigationViewItem>
         <muxc:NavigationViewItem Tag="home" Content="Home">
           <muxc:NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></muxc:NavigationViewItem.Icon>
         </muxc:NavigationViewItem>
@@ -53,9 +56,6 @@
         </muxc:NavigationViewItem>
         <muxc:NavigationViewItem Tag="performance" Content="Performance Center">
           <muxc:NavigationViewItem.Icon><FontIcon Glyph="&#xE9D2;" /></muxc:NavigationViewItem.Icon>
-        </muxc:NavigationViewItem>
-        <muxc:NavigationViewItem Tag="chat" Content="Tucker Chat">
-          <muxc:NavigationViewItem.Icon><FontIcon Glyph="&#xE8BD;" /></muxc:NavigationViewItem.Icon>
         </muxc:NavigationViewItem>
       </muxc:NavigationView.MenuItems>
       <muxc:NavigationView.FooterMenuItems>

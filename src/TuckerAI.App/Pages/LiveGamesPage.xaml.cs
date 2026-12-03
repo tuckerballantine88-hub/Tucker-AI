@@ -19,22 +19,42 @@ public sealed partial class LiveGamesPage : Page
 
     private void OnHubChanged() => _dispatcher.TryEnqueue(() => _ = LoadAsync());
 
-    private Task LoadAsync()
+    private async Task LoadAsync()
     {
-        var live = Services.Hub.Scoreboard.Where(g => g.IsLive).ToList();
-        var upcoming = Services.Hub.Scoreboard.Where(g => g.Status == GameStatus.Scheduled && (g.StartTimeUtc - DateTime.UtcNow).TotalHours < 10).ToList();
-        var recent = Services.Hub.Scoreboard.Where(g => g.IsFinished).Take(4).ToList();
+        try
+        {
+            var live = Services.Hub.Scoreboard.Where(g => g.IsLive).ToList();
+            var upcoming = Services.Hub.Scoreboard
+                .Where(g => g.Status == GameStatus.Scheduled && (g.StartTimeUtc - DateTime.UtcNow).TotalHours < 10).ToList();
+            var recent = Services.Hub.Scoreboard.Where(g => g.IsFinished).Take(4).ToList();
 
-        GamesList.ItemsSource = live.Concat(upcoming).Concat(recent).ToList();
+            GamesList.ItemsSource = live.Concat(upcoming).Concat(recent).ToList();
 
-        LiveSummaryText.Text = live.Count == 0
-            ? "No games are live right now. When a game starts, Tucker updates projections from the actual score, clock and box score - and re-evaluates live markets."
-            : $"{live.Count} game(s) live. Tucker refreshes live scores every minute and reruns simulations when injuries or developments change a projection.";
+            // Give the watched games a real forecast, so each row has a read.
+            await Services.EnsureSimsAsync(8).ConfigureAwait(true);
 
-        if (Services.Hub.Sources["ESPN scoreboard"].Health != "OK")
-            LiveSummaryText.Text += $"\nScore source status: {Services.Hub.Sources["ESPN scoreboard"].StatusText}";
+            var reads = new List<string>();
+            foreach (var g in live.Concat(upcoming).Take(5))
+            {
+                var sim = Services.GetLatestSims(g.Id);
+                reads.Add(sim is null ? $"{g.MatchupLabel}: no forecast yet" : Explain.Short(g, sim));
+            }
 
-        return Task.CompletedTask;
+            LiveSummaryText.Text =
+                (live.Count == 0
+                    ? "No games are live right now. When one starts, Tucker updates its projection from the live score and clock."
+                    : $"{live.Count} game(s) live. Tucker refreshes scores every minute and re-forecasts when an injury changes a projection.")
+                + (reads.Count > 0 ? "\n\n" + string.Join("\n", reads) : "");
+
+            var health = Services.Hub.Sources["ESPN scoreboard"];
+            if (health.Health != "OK")
+                LiveSummaryText.Text += $"\nScore source status: {health.StatusText}";
+        }
+        catch (Exception ex)
+        {
+            Services.Log("LiveGamesPage: load failed: " + ex);
+            LiveSummaryText.Text = "Tucker could not refresh the live games just now - it will retry automatically.";
+        }
     }
 
     private void OpenGame_Click(object sender, RoutedEventArgs e)

@@ -2,7 +2,7 @@
 ; Branding: deep red / glass identity, custom Tucker AI icon.
 
 #define AppName "Tucker AI"
-#define AppVersion "1.0.1"
+#define AppVersion "1.1.0"
 #define AppPublisher "Tucker AI"
 #define AppExe "TuckerAI.exe"
 
@@ -16,7 +16,7 @@ DefaultGroupName=Tucker AI
 UninstallDisplayName=Tucker AI
 UninstallDisplayIcon={app}\{#AppExe}
 SetupIconFile=..\src\TuckerAI.App\Assets\app.ico
-OutputBaseFilename=TuckerAI-Setup-1.0.1
+OutputBaseFilename=TuckerAI-Setup-1.1.0
 OutputDir=Output
 WizardStyle=modern
 Compression=lzma2/max
@@ -31,6 +31,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Additional icons:"
 Name: "startmenu"; Description: "Create a &Start Menu shortcut"; GroupDescription: "Additional icons:"; Flags: checkedonce
+Name: "ollama"; Description: "Install the free local AI runtime (Ollama, about 700 MB)"; GroupDescription: "Optional:"
 
 [Files]
 Source: "..\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -41,7 +42,16 @@ Name: "{group}\Uninstall Tucker AI"; Filename: "{uninstallexe}"; Tasks: startmen
 Name: "{autodesktop}\Tucker AI"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Run]
+Filename: "{sys}\curl.exe"; Parameters: "-L -o ""{tmp}\OllamaSetup.exe"" https://ollama.com/download/OllamaSetup.exe"; Flags: runhidden waituntilterminated; Tasks: ollama; StatusMsg: "Downloading the local AI runtime (Ollama)..."; Check: OllamaMissing
+Filename: "{tmp}\OllamaSetup.exe"; Parameters: "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"; Flags: runhidden; Tasks: ollama; StatusMsg: "Installing the local AI runtime..."
 Filename: "{app}\{#AppExe}"; Description: "Launch Tucker AI"; Flags: nowait postinstall skipifsilent
+
+[Code]
+function OllamaMissing: Boolean;
+begin
+  { Only fetch Ollama when it is not already installed. }
+  Result := not FileExists(ExpandConstant('{localappdata}\Programs\Ollama\ollama.exe'));
+end;
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{localappdata}\TuckerAI"

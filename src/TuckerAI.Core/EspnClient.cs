@@ -164,24 +164,54 @@ public sealed class EspnClient
         return teams;
     }
 
+    /// <summary>
+    /// Team roster. ESPN groups some team pages by unit
+    /// ({ "position": "offense", "items": [ {athlete}, ... ] }), so both the
+    /// grouped and the flat shape are read - otherwise a whole roster looks like
+    /// six empty rows.
+    /// </summary>
     public async Task<List<PlayerProfile>> GetRosterAsync(string teamAbbr, CancellationToken ct = default)
     {
         using var doc = await Net.GetJsonAsync($"{Base}/teams/{Uri.EscapeDataString(teamAbbr)}/roster", ct).ConfigureAwait(false);
         var players = new List<PlayerProfile>();
-        foreach (var p in Json.Array(doc.RootElement, "athletes").EnumerateArray())
+        foreach (var group in Json.Array(doc.RootElement, "athletes").EnumerateArray())
         {
-            var athlete = Json.Obj(p, "athlete");
-            players.Add(new PlayerProfile
+            var items = Json.Array(group, "items");
+            if (items.ValueKind == JsonValueKind.Array && items.GetArrayLength() > 0)
             {
-                Id = Json.S(athlete, "id"),
-                Name = Json.S(athlete, "displayName"),
-                Position = Json.S(athlete, "position") is { } pos ? Json.S(Json.Obj(athlete, "position"), "abbreviation") : Json.S(p, "position") is { } p2 ? p2 : "",
-                TeamAbbr = teamAbbr.ToUpperInvariant(),
-                HeadshotUrl = Json.S(athlete, "headshot") is { } h ? h : "",
-                Number = Json.I(p, "jersey")
-            });
+                foreach (var item in items.EnumerateArray()) AddPlayer(item, teamAbbr, players);
+            }
+            else
+            {
+                AddPlayer(group, teamAbbr, players);
+            }
         }
         return players;
+    }
+
+    private static void AddPlayer(JsonElement entry, string teamAbbr, List<PlayerProfile> players)
+    {
+        var athlete = Json.Obj(entry, "athlete").ValueKind == JsonValueKind.Object ? Json.Obj(entry, "athlete") : entry;
+        var name = Json.S(athlete, "displayName");
+        if (string.IsNullOrEmpty(name)) name = Json.S(athlete, "fullName");
+        if (string.IsNullOrEmpty(name)) return;
+
+        var position = Json.S(Json.Obj(athlete, "position"), "abbreviation");
+        if (string.IsNullOrEmpty(position)) position = Json.S(athlete, "position");
+
+        var id = Json.S(athlete, "id");
+        var headshot = Json.S(athlete, "headshot");
+        if (string.IsNullOrEmpty(headshot)) headshot = Json.S(Json.Obj(athlete, "headshot"), "href");
+
+        players.Add(new PlayerProfile
+        {
+            Id = string.IsNullOrEmpty(id) ? Json.S(entry, "id") : id,
+            Name = name,
+            Position = position.ToUpperInvariant(),
+            TeamAbbr = teamAbbr.ToUpperInvariant(),
+            HeadshotUrl = headshot,
+            Number = Json.I(entry, "jersey") is var n && n > 0 ? n : Json.I(athlete, "jersey")
+        });
     }
 
     /// <summary>

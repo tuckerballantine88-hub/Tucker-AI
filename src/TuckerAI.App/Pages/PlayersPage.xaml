@@ -14,6 +14,7 @@
       </StackPanel>
       <TextBlock x:Name="StatusText" Style="{StaticResource MutedText}"
                  Text="Pick a team and load its roster. Player statistics come from ESPN's public game logs - when a stat is unavailable, Tucker says so rather than showing a zero." />
+      <TextBlock x:Name="TeamIntelText" Style="{StaticResource BodyText}" TextWrapping="Wrap" />
 
       <ListView x:Name="RosterList" SelectionMode="Single" SelectionChanged="Roster_SelectionChanged">
         <ListView.ItemTemplate>

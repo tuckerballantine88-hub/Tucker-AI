@@ -220,4 +220,81 @@ public static class Services
         var input = await SimulationService.BuildInputAsync(Hub.Espn, game, Hub.Ratings, count, seed ?? Random.Shared.NextInt64(), RosterCache).ConfigureAwait(false);
         return input;
     }
+
+    /// <summary>
+    /// Makes sure the nearest games have a simulation, so the command center, the
+    /// picks and the history always have real work to show. Each forecast is
+    /// written to the prediction history with its seed, trial count and
+    /// assumptions, and is never rewritten afterwards.
+    /// </summary>
+    public static async Task<int> EnsureSimsAsync(int maxGames = 6, int trials = 8000, CancellationToken ct = default)
+    {
+        int made = 0;
+        try
+        {
+            var games = Hub.Scoreboard.Where(g => !g.IsFinished)
+                .Concat(Hub.WeekSchedule.Values.SelectMany(v => v).Where(g => !g.IsFinished))
+                .GroupBy(g => g.Id).Select(g => g.First())
+                .OrderBy(g => g.StartTimeUtc).Take(maxGames).ToList();
+            if (games.Count == 0) return 0;
+
+            if (Hub.Ratings.Count == 0) await Hub.RefreshRatingsAsync(ct).ConfigureAwait(false);
+
+            foreach (var game in games)
+            {
+                if (ct.IsCancellationRequested) break;
+                if (GetLatestSims(game.Id) is not null) continue;
+
+                var input = await BuildBaselineInputAsync(game, trials, Random.Shared.NextInt64()).ConfigureAwait(false);
+                var result = await Task.Run(() => Engine.Run(input)).ConfigureAwait(false);
+                LockLatestSims(game.Id, result);
+                Db.SaveSimResult(result);
+                SaveForecast(game, result);
+                made++;
+                Log($"Forecast saved: {game.MatchupLabel} (seed {result.Seed})");
+            }
+        }
+        catch (Exception ex)
+        {
+            Log("EnsureSims failed: " + ex.Message);
+        }
+        return made;
+    }
+
+    public static SimResult? BestSelection(out Game? game)
+    {
+        Game? best = null;
+        SimResult? bestSim = null;
+        double bestScore = -1;
+        foreach (var g in Hub.Scoreboard.Where(g => !g.IsFinished))
+        {
+            var sim = GetLatestSims(g.Id);
+            if (sim is null) continue;
+            double score = Math.Abs(sim.HomeWinProb - 0.5);
+            if (score > bestScore) { bestScore = score; best = g; bestSim = sim; }
+        }
+        game = best;
+        return bestSim;
+    }
+
+    /// <summary>Writes one forecast into the prediction history (never rewritten).</summary>
+    public static long SaveForecast(Game game, SimResult result, double marketPriceCents = 0)
+        => Db.SavePrediction(new Prediction
+        {
+            CreatedUtc = DateTime.UtcNow,
+            GameId = game.Id,
+            Matchup = game.MatchupLabel,
+            Market = "Moneyline",
+            Selection = $"{game.Home.Abbreviation} wins (YES)",
+            ModelProb = result.HomeWinProb,
+            MarketPriceCents = marketPriceCents,
+            SimCount = result.Count,
+            Seed = result.Seed,
+            ModelVersion = result.ModelVersion,
+            DataSources = "ESPN public API, nflverse games.csv",
+            Assumptions = result.Assumptions,
+            Reason = $"Automatic forecast before kickoff: {result.Count:N0} simulations, seed {result.Seed}.",
+            EdgeCents = marketPriceCents > 0 ? MarketMath.EdgeCents(result.HomeWinProb, marketPriceCents) : 0,
+            EvPer100 = marketPriceCents > 0 ? MarketMath.EvYesCents(result.HomeWinProb, marketPriceCents) : 0
+        });
 }

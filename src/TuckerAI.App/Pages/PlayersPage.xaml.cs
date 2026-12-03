@@ -48,17 +48,77 @@ public sealed partial class PlayersPage : Page
         var abbr = SelectedTeamAbbr();
         if (abbr.Length == 0) return;
         StatusText.Text = $"Loading {abbr} roster...";
+        TeamIntelText.Text = "";
         try
         {
             _roster = await Services.Hub.Espn.GetRosterAsync(abbr).ConfigureAwait(true);
             RosterList.ItemsSource = _roster;
             StatusText.Text = _roster.Count == 0
                 ? $"No roster data returned for {abbr}. The source may not cover this team right now."
-                : $"{_roster.Count} players loaded for {abbr}. Select a player for season stats and usage projections.";
+                : $"{_roster.Count} players loaded for {abbr}. Select a player for season stats and a usage projection.";
+
+            await ShowTeamIntelAsync(abbr).ConfigureAwait(true);
         }
         catch (Exception ex)
         {
             StatusText.Text = $"Roster source failed: {ex.Message}";
+        }
+    }
+
+    /// <summary>Injuries, the next matchup and Tucker's read of it, for one team.</summary>
+    private async Task ShowTeamIntelAsync(string abbr)
+    {
+        try
+        {
+            var sb = new StringBuilder();
+            var injuries = Services.Hub.Injuries
+                .Where(i => string.Equals(i.TeamAbbr, abbr, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            sb.AppendLine(injuries.Count == 0
+                ? "Injuries: none in the data for this team yet."
+                : "Injuries: " + string.Join("; ", injuries.Select(i => $"{i.PlayerName} ({i.Position}) {i.Status}")));
+
+            var next = Services.Hub.Scoreboard.FirstOrDefault(g => !g.IsFinished &&
+                (string.Equals(g.Home.Abbreviation, abbr, StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(g.Away.Abbreviation, abbr, StringComparison.OrdinalIgnoreCase)));
+
+            if (next is null)
+            {
+                sb.Append("Matchup: no upcoming game in the current data for this team.");
+            }
+            else
+            {
+                sb.AppendLine($"Matchup: {next.MatchupLabel} - {next.KickoffLine}"
+                              + (string.IsNullOrEmpty(next.Weather) ? "" : $" - weather {next.Weather}"));
+
+                await Services.EnsureSimsAsync(10).ConfigureAwait(true);
+                var sim = Services.GetLatestSims(next.Id);
+                if (sim is not null)
+                {
+                    sb.AppendLine(Explain.Short(next, sim));
+                    var lineup = _roster
+                        .Where(p => p.Position is "QB" or "RB" or "WR" or "TE")
+                        .Take(6)
+                        .Select(p => p.Name);
+                    var projections = sim.Players
+                        .Where(p => lineup.Contains(p.Name) && p.Histograms.Count > 0)
+                        .OrderByDescending(p => p.Stats("RecYds").mean is var r && !double.IsNaN(r) ? r : 0)
+                        .Take(4)
+                        .Select(p => $"{p.Name}: {p.ProjectionLine}");
+                    if (projections.Any())
+                        sb.AppendLine("Projections: " + string.Join(" | ", projections));
+                }
+                else
+                {
+                    sb.Append("Tucker has no forecast for this game yet and will retry automatically.");
+                }
+            }
+            TeamIntelText.Text = sb.ToString().TrimEnd();
+        }
+        catch (Exception ex)
+        {
+            Services.Log("PlayersPage: team intel failed: " + ex.Message);
+            TeamIntelText.Text = "Tucker could not load the team's injuries or matchup just now.";
         }
     }
 

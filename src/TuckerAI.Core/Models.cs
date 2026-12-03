@@ -356,7 +356,9 @@ public sealed class OpportunityItem
     public bool Live;
     public string PlayerOrTeam = "";
     [System.Text.Json.Serialization.JsonIgnore]
-    public string ComparisonLine => $"Model {ModelProb:P0} vs market-implied {MarketImpliedProb:P0} - estimated EV: {EvPer100:F1}c per contract, volume {LiquidityVolume:N0}";
+    public string ComparisonLine => MarketImpliedProb <= 0
+        ? $"Model {ModelProb:P0} - no verified market price, so no edge is claimed"
+        : $"Model {ModelProb:P0} vs market-implied {MarketImpliedProb:P0} - estimated EV: {EvPer100:F1}c per contract, volume {LiquidityVolume:N0}";
     [System.Text.Json.Serialization.JsonIgnore]
     public string EvidenceForLine => EvidenceFor.Count == 0 ? "" : "For: " + string.Join(" · ", EvidenceFor);
     [System.Text.Json.Serialization.JsonIgnore]

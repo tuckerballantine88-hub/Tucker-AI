@@ -57,6 +57,7 @@
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Button Content="Detect now" Style="{StaticResource ChipButton}" Click="Detect_Click" />
             <Button Content="Save" Style="{StaticResource AccentButton}" Click="SaveModel_Click" />
+            <Button Content="Install local AI" Style="{StaticResource AccentButton}" Click="InstallAi_Click" />
           </StackPanel>
           <TextBlock x:Name="AiStatusText" Style="{StaticResource MutedText}" />
           <TextBlock Style="{StaticResource MutedText}"
