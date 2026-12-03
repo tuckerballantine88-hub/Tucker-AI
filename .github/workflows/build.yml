@@ -36,6 +36,9 @@ jobs:
       - name: Generate brand assets (icon, splash, interface sounds)
         run: dotnet run --project src/TuckerAI.Tools -c Release --no-restore -- gen --out "src/TuckerAI.App/Assets"
 
+      - name: Compile app (C# + XAML, verbose so compiler errors are visible)
+        run: dotnet build src/TuckerAI.App/TuckerAI.App.csproj -c Release -p:Platform=x64 -v:normal
+
       - name: Publish app (self-contained x64)
         run: dotnet publish src/TuckerAI.App/TuckerAI.App.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -o "$env:GITHUB_WORKSPACE/publish"
 
