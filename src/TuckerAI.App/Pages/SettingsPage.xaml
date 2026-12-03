@@ -84,7 +84,7 @@
 
       <Border Style="{StaticResource Card}">
         <StackPanel Spacing="4">
-          <TextBlock Text="ABOUT & TECHNICAL INFORMATION" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
+          <TextBlock Text="ABOUT &amp; TECHNICAL INFORMATION" Style="{StaticResource SectionHeader}" Foreground="{StaticResource RedBrightBrush}" />
           <TextBlock x:Name="AboutText" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
         </StackPanel>
       </Border>
