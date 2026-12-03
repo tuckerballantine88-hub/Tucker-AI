@@ -2,7 +2,7 @@
 ; Branding: deep red / glass identity, custom Tucker AI icon.
 
 #define AppName "Tucker AI"
-#define AppVersion "1.0.0"
+#define AppVersion "1.0.1"
 #define AppPublisher "Tucker AI"
 #define AppExe "TuckerAI.exe"
 
@@ -16,7 +16,7 @@ DefaultGroupName=Tucker AI
 UninstallDisplayName=Tucker AI
 UninstallDisplayIcon={app}\{#AppExe}
 SetupIconFile=..\src\TuckerAI.App\Assets\app.ico
-OutputBaseFilename=TuckerAI-Setup-1.0.0
+OutputBaseFilename=TuckerAI-Setup-1.0.1
 OutputDir=Output
 WizardStyle=modern
 Compression=lzma2/max

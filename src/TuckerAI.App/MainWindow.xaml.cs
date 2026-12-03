@@ -14,6 +14,7 @@ public sealed partial class MainWindow : Window
 
     public MainWindow()
     {
+        Services.Log("MainWindow: initialising");
         InitializeComponent();
         Title = "TUCKER AI — The Ultimate NFL Intelligence System";
 
@@ -37,8 +38,28 @@ public sealed partial class MainWindow : Window
         timer.Tick += (_, _) => UpdateStatus();
         timer.Start();
 
-        Navigate("home");
-        UpdateStatus();
+        // Navigate only once the window is actually activated, so a page that
+        // fails to load can never leave a window that never appears.
+        Activated += OnFirstActivated;
+        Services.Log("MainWindow: created");
+    }
+
+    private bool _opened;
+
+    private void OnFirstActivated(object sender, WindowActivatedEventArgs args)
+    {
+        if (_opened) return;
+        _opened = true;
+        try
+        {
+            Navigate("home");
+            UpdateStatus();
+            Services.Log("MainWindow: Home page shown");
+        }
+        catch (Exception ex)
+        {
+            Services.Log("MainWindow: Home page failed: " + ex);
+        }
     }
 
     private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
@@ -68,17 +89,31 @@ public sealed partial class MainWindow : Window
 
     public void Navigate(string tag, object? parameter = null)
     {
-        if (!_pages.TryGetValue(tag, out var pageType)) return;
-        if (parameter is null && ContentFrame.Content?.GetType() == pageType) return;
-        Services.Sounds.Play("ui_nav");
-        ContentFrame.Navigate(pageType, parameter, new EntranceNavigationTransitionInfo());
+        try
+        {
+            if (!_pages.TryGetValue(tag, out var pageType)) return;
+            if (parameter is null && ContentFrame.Content?.GetType() == pageType) return;
+            Services.Sounds.Play("ui_nav");
+            ContentFrame.Navigate(pageType, parameter, new EntranceNavigationTransitionInfo());
+        }
+        catch (Exception ex)
+        {
+            Services.Log($"MainWindow: navigating to '{tag}' failed: " + ex);
+        }
     }
 
     public void NavigateToGameCenter(string gameId)
     {
-        Services.Sounds.Play("ui_confirm");
-        if (ContentFrame.Content is Pages.GameCenterPage gc) gc.LoadGame(gameId);
-        else ContentFrame.Navigate(typeof(Pages.GameCenterPage), gameId, new EntranceNavigationTransitionInfo());
+        try
+        {
+            Services.Sounds.Play("ui_confirm");
+            if (ContentFrame.Content is Pages.GameCenterPage gc) gc.LoadGame(gameId);
+            else ContentFrame.Navigate(typeof(Pages.GameCenterPage), gameId, new EntranceNavigationTransitionInfo());
+        }
+        catch (Exception ex)
+        {
+            Services.Log("MainWindow: game center navigation failed: " + ex);
+        }
     }
 
     private void OnTuckerAppeared(NotificationItem item)

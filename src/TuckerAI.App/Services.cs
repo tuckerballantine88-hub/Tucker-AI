@@ -1,28 +1,34 @@
 using System.Runtime.InteropServices;
-using Windows.Media.Playback;
-using Windows.Media.Core;
 using TuckerAI.Core;
 
 namespace TuckerAI.App;
 
-/// <summary>Original synthesized interface sounds, user-adjustable and disableable.</summary>
+/// <summary>
+/// Original synthesized interface sounds, played asynchronously through the Win32
+/// PlaySound API. Nothing here can block or freeze the window, and a missing file
+/// simply means silence. (The Windows media stack is deliberately not used: it can
+/// stall a desktop app before its first window is drawn.)
+/// </summary>
 public sealed class SoundService
 {
-    private MediaPlayer? _player;
+    private const uint SndAsync = 0x0001;
+    private const uint SndNoDefault = 0x0002;
+    private const uint SndFilename = 0x00020000;
+
+    [DllImport("winmm.dll", EntryPoint = "PlaySoundW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool PlaySound(string? sound, IntPtr module, uint flags);
+
     public bool Enabled { get; set; } = true;
     public double Volume { get; set; } = 0.5;
 
     public void Play(string name)
     {
-        if (!Enabled || Volume <= 0.01) return;
+        if (!Enabled || Volume <= 0.05) return;
         try
         {
             var path = Path.Combine(AppContext.BaseDirectory, "Assets", name + ".wav");
             if (!File.Exists(path)) return;
-            _player ??= new MediaPlayer();
-            _player.Volume = Volume;
-            _player.Source = MediaSource.CreateFromUri(new Uri(path));
-            _player.Play();
+            PlaySound(path, IntPtr.Zero, SndAsync | SndFilename | SndNoDefault);
         }
         catch (Exception)
         {
@@ -50,25 +56,73 @@ public static class Services
     public static bool ReducedMotion { get; set; }
     public static bool SuggestStakes { get; set; }
 
+    /// <summary>Where the startup trace is written, inside the user's own profile.</summary>
+    public static string LogPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TuckerAI", "startup.log");
+
+    /// <summary>
+    /// Startup trace. If the app ever stalls or fails to appear, this file says
+    /// exactly how far it got - logging itself can never break the app.
+    /// </summary>
+    public static void Log(string message)
+    {
+        try
+        {
+            var path = LogPath;
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.AppendAllText(path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {message}{Environment.NewLine}");
+        }
+        catch (Exception) { /* diagnostics must never fail the app */ }
+    }
+
     // Roster/usage cache: team -> players + model inputs + fetched-at
     private static readonly Dictionary<string, SimulationService.RosterData> RosterCache = new(StringComparer.OrdinalIgnoreCase);
 
     public static void Init()
     {
+        Log("Init: opening the local database");
         Db = new Database(Database.DefaultPath());
+        Log("Init: database ready at " + Database.DefaultPath());
+
         Hub = new DataHub(Db);
         Notifier = new TuckerNotifier(Hub, Db);
         Brain = new TuckerBrain(Hub, Db);
+        Log("Init: services created");
 
-        LoadSettings();
+        try
+        {
+            LoadSettings();
+            Log("Init: settings loaded");
+        }
+        catch (Exception ex)
+        {
+            Log("Init: settings could not be read: " + ex.Message);
+        }
 
         Hub.InjuryChanged += OnInjuryChanged;
         Hub.MonitoringMessage += m => Notifier.OnMonitoring(m);
-        Hub.Start();
+
+        try
+        {
+            Hub.Start();
+            Log("Init: monitoring started");
+        }
+        catch (Exception ex)
+        {
+            Log("Init: monitoring did not start: " + ex.Message);
+        }
 
         _ = Task.Run(async () =>
         {
-            await Brain.DetectOllamaAsync().ConfigureAwait(false);
+            try
+            {
+                await Brain.DetectOllamaAsync().ConfigureAwait(false);
+                Log("Init: local AI check done");
+            }
+            catch (Exception ex)
+            {
+                Log("Init: local AI check failed: " + ex.Message);
+            }
         });
     }
 

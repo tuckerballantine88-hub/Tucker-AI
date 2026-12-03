@@ -33,7 +33,7 @@ public sealed partial class SettingsPage : Page
             (Services.Brain.AvailableModels.Count > 0 ? $" - available models: {string.Join(", ", Services.Brain.AvailableModels.Take(5))}" : "");
 
         AboutText.Text =
-            $"Tucker AI 1.0.0 - The Ultimate NFL Intelligence System\n" +
+            $"Tucker AI 1.0.1 - The Ultimate NFL Intelligence System\n" +
             $"Local AI: {(Services.Brain.OllamaAvailable ? Services.Brain.Model + " via Ollama" : "Guide Mode (data-grounded, offline)")}\n" +
             $"Statistical engine: {MonteCarloEngine.ModelVersion}\n" +
             $"Typography: Exo 2 (SIL Open Font License 1.1 - see bundled license)\n" +

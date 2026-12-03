@@ -69,26 +69,32 @@ public sealed partial class TuckerCharacter : UserControl
 
     private void StartAnimations()
     {
-        BuildAnimations();
-        _blink?.Begin();
-        if (!Services.ReducedMotion) _bob?.Begin();
+        Safe(BuildAnimations);
+        Safe(() => _blink?.Begin());
+        if (!Services.ReducedMotion) Safe(() => _bob?.Begin());
     }
 
     private void StopAnimations()
     {
-        _blink?.Stop();
-        _bob?.Stop();
-        _bobFast?.Stop();
+        Safe(() => _blink?.Stop());
+        Safe(() => _bob?.Stop());
+        Safe(() => _bobFast?.Stop());
     }
 
     public void Excite(bool on)
     {
-        BuildAnimations();
-        _bob?.Stop();
-        _bobFast?.Stop();
+        Safe(BuildAnimations);
+        Safe(() => _bob?.Stop());
+        Safe(() => _bobFast?.Stop());
         if (Services.ReducedMotion) return;
-        if (on) _bobFast?.Begin();
-        else _bob?.Begin();
+        Safe(() => { if (on) _bobFast?.Begin(); else _bob?.Begin(); });
+    }
+
+    /// <summary>Animation is decorative: a failure here must never stop the app.</summary>
+    private static void Safe(Action action)
+    {
+        try { action(); }
+        catch (Exception ex) { Services.Log("Tucker animation failed: " + ex.Message); }
     }
 
     private void Root_PointerPressed(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)

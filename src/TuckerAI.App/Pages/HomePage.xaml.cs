@@ -22,6 +22,20 @@ public sealed partial class HomePage : Page
 
     private async Task LoadAsync()
     {
+        try
+        {
+            await LoadCoreAsync().ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            // A data hiccup must never take the command centre down.
+            Services.Log("HomePage: refresh failed: " + ex);
+            TopPicksText.Text = "Tucker could not refresh the command centre just now. Monitoring retries automatically.";
+        }
+    }
+
+    private async Task LoadCoreAsync()
+    {
         var games = Services.Hub.Scoreboard;
         if (games.Count == 0)
         {

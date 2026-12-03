@@ -12,7 +12,7 @@ any kind. All decisions remain with the user.
 
 ## Installing
 
-1. Download `TuckerAI-Setup-1.0.0.exe` from the Releases page:
+1. Download `TuckerAI-Setup-1.0.1.exe` from the Releases page:
    https://github.com/tuckerballantine88-hub/Tucker-AI/releases/latest
    (every green build on `main` refreshes that release asset, and tagged
    builds publish their own `v*` release).
