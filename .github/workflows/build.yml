@@ -39,14 +39,25 @@ jobs:
       - name: Compile app (C# + XAML, verbose so compiler errors are visible)
         run: dotnet build src/TuckerAI.App/TuckerAI.App.csproj -c Release -p:Platform=x64 -v:normal
 
-      - name: Show XAML compiler diagnostics (on failure)
+      - name: Diagnose XAML compiler failure
         if: failure()
         run: |
-          $files = Get-ChildItem -Path src/TuckerAI.App/obj -Recurse -Filter output.json -ErrorAction SilentlyContinue
-          if (-not $files) { Write-Host "No output.json was produced." }
-          foreach ($f in $files) {
-            Write-Host "==== $($f.FullName) ===="
-            Get-Content $f.FullName -Raw
+          $dir = 'src/TuckerAI.App/obj/x64/Release/net8.0-windows10.0.19041.0'
+          Get-ChildItem $dir -ErrorAction SilentlyContinue | Select-Object Name, Length | Format-Table | Out-String | Write-Host
+          $outputJson = Join-Path $dir 'output.json'
+          if (Test-Path $outputJson) { Write-Host '==== output.json ===='; Get-Content $outputJson -Raw }
+
+          $exe = Join-Path $env:USERPROFILE '.nuget/packages/microsoft.windowsappsdk/1.5.240428000/tools/net472/XamlCompiler.exe'
+          Write-Host "compiler present: $(Test-Path $exe)"
+          $inputJson = Join-Path $dir 'input.json'
+          if ((Test-Path $exe) -and (Test-Path $inputJson)) {
+            $log = Join-Path $env:TEMP 'xamlcompiler.log'
+            & $exe $inputJson (Join-Path $dir 'recheck.json') *> $log
+            Write-Host "manual compiler exit code: $LASTEXITCODE"
+            Write-Host '==== compiler output ===='
+            Get-Content $log -Raw
+            $recheck = Join-Path $dir 'recheck.json'
+            if (Test-Path $recheck) { Write-Host '==== recheck.json ===='; Get-Content $recheck -Raw }
           }
 
       - name: Publish app (self-contained x64)
