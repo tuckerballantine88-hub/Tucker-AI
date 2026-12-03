@@ -7,7 +7,7 @@
   <ScrollViewer Padding="28,22,28,22">
     <StackPanel Spacing="10">
       <StackPanel Orientation="Horizontal" Spacing="14">
-        <TextBlock Text="NFL INTELLIGENCE" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="NFL NEWS &amp; INJURIES" Style="{StaticResource PageTitle}" />
         <Button Content="Refresh feeds" Style="{StaticResource AccentButton}" Click="Refresh_Click" />
         <ComboBox x:Name="FilterCombo" SelectedIndex="0" SelectionChanged="Filter_SelectionChanged">
           <ComboBoxItem Content="All news" />

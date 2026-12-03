@@ -33,7 +33,7 @@
         <muxc:NavigationViewItem Tag="players" Content="Players">
           <muxc:NavigationViewItem.Icon><FontIcon Glyph="&#xE716;" /></muxc:NavigationViewItem.Icon>
         </muxc:NavigationViewItem>
-        <muxc:NavigationViewItem Tag="intelligence" Content="NFL Intelligence">
+        <muxc:NavigationViewItem Tag="intelligence" Content="News &amp; Injuries">
           <muxc:NavigationViewItem.Icon><FontIcon Glyph="&#xE9D9;" /></muxc:NavigationViewItem.Icon>
         </muxc:NavigationViewItem>
         <muxc:NavigationViewItem Tag="picks" Content="Tucker's Top Picks">

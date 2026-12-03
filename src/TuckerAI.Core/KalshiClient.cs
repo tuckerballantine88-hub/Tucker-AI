@@ -18,6 +18,8 @@ public sealed class KalshiClient
     public async Task<List<KalshiMarket>> GetNflMarketsAsync(CancellationToken ct = default)
     {
         var all = new List<KalshiMarket>();
+
+        // 1) The documented NFL series, when Kalshi lists them.
         foreach (var series in NflSeries)
         {
             try
@@ -29,10 +31,42 @@ public sealed class KalshiClient
             }
             catch (Exception)
             {
-                // A series with no open markets or restricted access: record and continue.
+                // A series with no open markets or restricted access: keep going.
             }
         }
-        return all;
+
+        // 2) Otherwise scan the open markets and keep the NFL ones. This also
+        //    covers new series names Kalshi introduces without warning.
+        if (all.Count == 0)
+        {
+            try
+            {
+                string? cursor = null;
+                for (int page = 0; page < 5; page++)
+                {
+                    var url = $"{BaseUrl}/markets?status=open&limit=200"
+                              + (string.IsNullOrEmpty(cursor) ? "" : $"&cursor={Uri.EscapeDataString(cursor)}");
+                    using var doc = await Net.GetJsonAsync(url, ct).ConfigureAwait(false);
+
+                    foreach (var m in Json.Array(doc.RootElement, "markets").EnumerateArray())
+                    {
+                        var market = ParseMarket(m);
+                        var text = (market.Ticker + " " + market.Title).ToUpperInvariant();
+                        if (text.Contains("NFL") || text.Contains("KXNFL")) all.Add(market);
+                    }
+
+                    cursor = Json.S(doc.RootElement, "cursor");
+                    if (string.IsNullOrEmpty(cursor)) break;
+                }
+            }
+            catch (Exception)
+            {
+                // Public market data may require a signed request: the page reports
+                // that honestly instead of showing invented prices.
+            }
+        }
+
+        return all.GroupBy(m => m.Ticker).Select(g => g.First()).ToList();
     }
 
     public static KalshiMarket ParseMarket(JsonElement m) => new()
