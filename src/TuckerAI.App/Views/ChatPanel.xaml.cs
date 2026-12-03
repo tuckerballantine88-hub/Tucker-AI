@@ -11,7 +11,9 @@ public sealed class ChatMessage
 {
     public string Sender { get; set; } = "";
     public string Text { get; set; } = "";
-    public string Bubble => IsUser ? "#B01E28" : "#262B34";
+    public Microsoft.UI.Xaml.Media.Brush Bubble => IsUser
+        ? new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 0xB0, 0x1E, 0x28))
+        : new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 0x26, 0x2B, 0x34));
     public HorizontalAlignment Align => IsUser ? HorizontalAlignment.Right : HorizontalAlignment.Left;
     public bool IsUser { get; set; }
 }

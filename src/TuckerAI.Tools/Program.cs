@@ -1,3 +1,7 @@
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.Drawing.Text;
 using System.Runtime.InteropServices;
 
 namespace TuckerAI.Tools;
@@ -5,93 +9,107 @@ namespace TuckerAI.Tools;
 /// <summary>
 /// Generates all original brand assets at build time:
 ///   app.ico / app.png  - red square, white "T" (Exo 2, same typeface as the app branding)
-///   splash.bmp         - installer wizard image
+///   splash.bmp         - installer wizard image (24-bit BMP, as Inno Setup requires)
 ///   *.wav              - original synthesized interface sounds (no copyrighted audio)
 /// </summary>
 public static class IconGen
 {
+    // Sizes the shell, taskbar, desktop shortcut and installer can ask for.
+    private static readonly int[] IconSizes = { 256, 48, 32, 16 };
+
     public static void Generate(string assetsDir)
     {
         Directory.CreateDirectory(assetsDir);
 
         var fontPath = Path.Combine(assetsDir, "Fonts", "Exo2.ttf");
         if (!File.Exists(fontPath)) throw new FileNotFoundException($"Brand font missing: {fontPath}");
-        var family = new System.Drawing.Text.PrivateFontCollection().Families[0];
 
-        // Icon: deep red rounded square + white T, drawn at 256 then scaled down.
-        foreach (var size in new[] { 256, 64, 48, 32, 16 })
+        // A PrivateFontCollection is empty until the font file is actually added.
+        using var fonts = new PrivateFontCollection();
+        fonts.AddFontFile(fontPath);
+        if (fonts.Families.Length == 0) throw new InvalidOperationException($"Could not load brand font: {fontPath}");
+        var family = fonts.Families[0];
+
+        // One .ico holding every size: 256 is PNG-compressed (Vista+), the smaller
+        // entries are classic 32-bit DIBs so every Windows surface accepts the file.
+        var entries = new List<(int Size, byte[] Bytes)>();
+        foreach (var size in IconSizes)
         {
             using var bmp = Draw(size, family);
+            bmp.Save(Path.Combine(assetsDir, size == 256 ? "app.png" : $"app-{size}.png"), ImageFormat.Png);
             if (size == 256)
             {
-                bmp.Save(Path.Combine(assetsDir, "app.png"), System.Drawing.Imaging.ImageFormat.Png);
-                WriteIco(bmp, Path.Combine(assetsDir, "app.ico"));
+                using var ms = new MemoryStream();
+                bmp.Save(ms, ImageFormat.Png);
+                entries.Add((size, ms.ToArray()));
             }
             else
             {
-                // Additional PNG sizes for shell shortcuts / window icons.
-                bmp.Save(Path.Combine(assetsDir, $"app-{size}.png"), System.Drawing.Imaging.ImageFormat.Png);
+                entries.Add((size, Dib(bmp)));
             }
         }
+        WriteIco(entries, Path.Combine(assetsDir, "app.ico"));
 
-        // Installer splash (164x314 as Inno expects) and wizard image.
+        // Installer wizard image: Inno Setup wants a 24-bit bitmap.
         using (var splash = DrawSplash(family, 164, 314))
-            splash.Save(Path.Combine(assetsDir, "splash.bmp"), System.Drawing.Imaging.ImageFormat.Bmp);
+        using (var bmp24 = splash.Clone(new Rectangle(0, 0, splash.Width, splash.Height), PixelFormat.Format24bppRgb))
+            bmp24.Save(Path.Combine(assetsDir, "splash.bmp"), ImageFormat.Bmp);
 
         AudioGen.Generate(assetsDir);
     }
 
-    private static System.Drawing.Bitmap Draw(int size, System.Drawing.FontFamily family)
+    private static Bitmap Draw(int size, FontFamily family)
     {
-        var bmp = new System.Drawing.Bitmap(size, size);
-        using var g = System.Drawing.Graphics.FromImage(bmp);
-        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        var bmp = new Bitmap(size, size);
+        using var g = Graphics.FromImage(bmp);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
 
         // Deep red gradient square with rounded corners (r = 22% of size).
         float r = size * 0.22f;
         using var path = RoundedRect(1, 1, size - 3, size - 3, r);
-        using var grad = new System.Drawing.Drawing2D.LinearGradientBrush(
-            new System.Drawing.Rectangle(0, 0, size, size),
-            System.Drawing.Color.FromArgb(255, 196, 30, 48),   // bright red top-left
-            System.Drawing.Color.FromArgb(255, 110, 11, 24),   // deep red bottom-right
+        using var grad = new LinearGradientBrush(
+            new Rectangle(0, 0, size, size),
+            Color.FromArgb(255, 196, 30, 48),   // bright red top-left
+            Color.FromArgb(255, 110, 11, 24),   // deep red bottom-right
             45f);
         g.FillPath(grad, path);
         // subtle glossy highlight
-        using var gloss = new System.Drawing.Drawing2D.LinearGradientBrush(
-            new System.Drawing.Rectangle(0, 0, size, size / 2),
-            System.Drawing.Color.FromArgb(70, 255, 255, 255),
-            System.Drawing.Color.FromArgb(0, 255, 255, 255), 90f);
+        using var gloss = new LinearGradientBrush(
+            new Rectangle(0, 0, size, size / 2),
+            Color.FromArgb(70, 255, 255, 255),
+            Color.FromArgb(0, 255, 255, 255), 90f);
         g.FillPath(gloss, path);
 
         // The white "T" in Exo 2 - the same typographic identity used across the app.
         float emSize = size * 0.72f;
-        using var font = new System.Drawing.Font(family, emSize, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-        var sf = new System.Drawing.StringFormat { Alignment = System.Drawing.StringAlignment.Center, LineAlignment = System.Drawing.StringAlignment.Center };
-        g.DrawString("T", font, System.Drawing.Brushes.White, new System.Drawing.RectangleF(0, -size * 0.02f, size, size), sf);
+        using var font = new Font(family, emSize, FontStyle.Bold, GraphicsUnit.Pixel);
+        var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+        g.DrawString("T", font, Brushes.White, new RectangleF(0, -size * 0.02f, size, size), sf);
         return bmp;
     }
 
-    private static System.Drawing.Bitmap DrawSplash(System.Drawing.FontFamily family, int w, int h)
+    private static Bitmap DrawSplash(FontFamily family, int w, int h)
     {
-        var bmp = new System.Drawing.Bitmap(w, h);
-        using var g = System.Drawing.Graphics.FromImage(bmp);
-        using var grad = new System.Drawing.Drawing2D.LinearGradientBrush(
-            new System.Drawing.Rectangle(0, 0, w, h),
-            System.Drawing.Color.FromArgb(255, 20, 22, 26),
-            System.Drawing.Color.FromArgb(255, 8, 9, 12), 90f);
+        var bmp = new Bitmap(w, h);
+        using var g = Graphics.FromImage(bmp);
+        using var grad = new LinearGradientBrush(
+            new Rectangle(0, 0, w, h),
+            Color.FromArgb(255, 20, 22, 26),
+            Color.FromArgb(255, 8, 9, 12), 90f);
         g.FillRectangle(grad, 0, 0, w, h);
-        using var icon = Draw(Math.Min(w, h) / 2, family);
-        g.DrawImage(icon, w / 2 - Math.Min(w, h) / 4, h / 4, Math.Min(w, h) / 2, Math.Min(w, h) / 2);
-        using var font = new System.Drawing.Font(family, 22, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-        var sf = new System.Drawing.StringFormat { Alignment = System.Drawing.StringAlignment.Center };
-        g.DrawString("TUCKER AI", font, System.Drawing.Brushes.White, new System.Drawing.RectangleF(0, h * 0.68f, w, 40), sf);
+        int iconSize = Math.Max(16, Math.Min(w, h) / 2);
+        using var icon = Draw(iconSize, family);
+        g.DrawImage(icon, w / 2 - iconSize / 2, h / 4, iconSize, iconSize);
+        using var font = new Font(family, 22, FontStyle.Bold, GraphicsUnit.Pixel);
+        var sf = new StringFormat { Alignment = StringAlignment.Center };
+        g.DrawString("TUCKER AI", font, Brushes.White, new RectangleF(0, h * 0.68f, w, 40), sf);
         return bmp;
     }
 
-    private static System.Drawing.Drawing2D.GraphicsPath RoundedRect(float x, float y, float w, float h, float r)
+    private static GraphicsPath RoundedRect(float x, float y, float w, float h, float r)
     {
-        var p = new System.Drawing.Drawing2D.GraphicsPath();
+        var p = new GraphicsPath();
         p.AddArc(x, y, 2 * r, 2 * r, 180, 90);
         p.AddArc(x + w - 2 * r, y, 2 * r, 2 * r, 270, 90);
         p.AddArc(x + w - 2 * r, y + h - 2 * r, 2 * r, 2 * r, 0, 90);
@@ -100,30 +118,70 @@ public static class IconGen
         return p;
     }
 
-    /// <summary>Writes a valid .ico containing PNG-encoded images (supported since Windows Vista).</summary>
-    private static void WriteIco(System.Drawing.Bitmap bmp, string path)
+    /// <summary>Classic icon image: BITMAPINFOHEADER + bottom-up BGRA pixels + AND mask.</summary>
+    private static byte[] Dib(Bitmap source)
+    {
+        int w = source.Width, h = source.Height;
+        int xorSize = w * h * 4;
+        int andStride = (w + 31) / 32 * 4;      // 1 bit per pixel, rows padded to 4 bytes
+        int andSize = andStride * h;
+
+        using var ms = new MemoryStream();
+        using var bw = new BinaryWriter(ms);
+        bw.Write(40);                    // header size
+        bw.Write(w);                     // width
+        bw.Write(h * 2);                 // height: colour image + mask
+        bw.Write((short)1);             // planes
+        bw.Write((short)32);            // bits per pixel
+        bw.Write(0);                     // BI_RGB
+        bw.Write(xorSize + andSize);    // image size
+        bw.Write(0);                     // x pixels per metre
+        bw.Write(0);                     // y pixels per metre
+        bw.Write(0);                     // colours used
+        bw.Write(0);                     // important colours
+
+        var pixels = new byte[xorSize];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                var c = source.GetPixel(x, y);
+                int i = ((h - 1 - y) * w + x) * 4;   // icons store rows bottom-up
+                pixels[i] = c.B;
+                pixels[i + 1] = c.G;
+                pixels[i + 2] = c.R;
+                pixels[i + 3] = c.A;
+            }
+        bw.Write(pixels);
+        bw.Write(new byte[andSize]);     // mask all zero: nothing transparent
+        bw.Flush();
+        return ms.ToArray();
+    }
+
+    private static void WriteIco(List<(int Size, byte[] Bytes)> entries, string path)
     {
         using var ms = new MemoryStream();
-        bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-        var png = ms.ToArray();
+        using var bw = new BinaryWriter(ms);
+        bw.Write((ushort)0);                       // reserved
+        bw.Write((ushort)1);                       // type: icon
+        bw.Write((ushort)entries.Count);          // image count
 
-        using var outMs = new MemoryStream();
-        using (var bw = new BinaryWriter(outMs))
+        int offset = 6 + 16 * entries.Count;
+        foreach (var (size, bytes) in entries)
         {
-            bw.Write((ushort)0);      // reserved
-            bw.Write((ushort)1);      // type: icon
-            bw.Write((ushort)1);      // count
-            bw.Write((byte)0);        // width (256 -> 0)
-            bw.Write((byte)0);        // height (256 -> 0)
-            bw.Write((byte)0);        // palette
-            bw.Write((byte)0);        // reserved
-            bw.Write((ushort)1);      // planes
-            bw.Write((ushort)32);     // bit count
-            bw.Write((int)png.Length);
-            bw.Write((int)22);        // offset (6 + 16 entry)
-            bw.Write(png);
+            bw.Write((byte)(size >= 256 ? 0 : size));   // width (256 -> 0)
+            bw.Write((byte)(size >= 256 ? 0 : size));   // height
+            bw.Write((byte)0);                          // palette colours
+            bw.Write((byte)0);                          // reserved
+            bw.Write((ushort)1);                       // planes
+            bw.Write((ushort)32);                       // bits per pixel
+            bw.Write(bytes.Length);
+            bw.Write(offset);
+            offset += bytes.Length;
         }
-        File.WriteAllBytes(path, outMs.ToArray());
+        foreach (var (_, bytes) in entries) bw.Write(bytes);
+
+        bw.Flush();
+        File.WriteAllBytes(path, ms.ToArray());
     }
 }
 
@@ -138,11 +196,11 @@ public static class AudioGen
     public static void Generate(string dir)
     {
         Write(Path.Combine(dir, "ui_select.wav"), Tone(880, 0.07, 0.35));
-        Write(Path.Combine(dir, "ui_confirm.wav"), Chord(new[] { (660, 0.0), (880, 0.09) }, 0.14, 0.32));
+        Write(Path.Combine(dir, "ui_confirm.wav"), Chord(new[] { (660.0, 0.0), (880.0, 0.09) }, 0.14, 0.32));
         Write(Path.Combine(dir, "ui_nav.wav"), Tone(520, 0.09, 0.30));
-        Write(Path.Combine(dir, "sim_done.wav"), Chord(new[] { (523, 0.0), (659, 0.12), (784, 0.24) }, 0.30, 0.34));
-        Write(Path.Combine(dir, "alert_injury.wav"), Chord(new[] { (233, 0.0), (220, 0.22) }, 0.34, 0.40));
-        Write(Path.Combine(dir, "alert_opportunity.wav"), Chord(new[] { (988, 0.0), (1175, 0.13) }, 0.26, 0.36));
+        Write(Path.Combine(dir, "sim_done.wav"), Chord(new[] { (523.0, 0.0), (659.0, 0.12), (784.0, 0.24) }, 0.30, 0.34));
+        Write(Path.Combine(dir, "alert_injury.wav"), Chord(new[] { (233.0, 0.0), (220.0, 0.22) }, 0.34, 0.40));
+        Write(Path.Combine(dir, "alert_opportunity.wav"), Chord(new[] { (988.0, 0.0), (1175.0, 0.13) }, 0.26, 0.36));
         Write(Path.Combine(dir, "alert_generic.wav"), Tone(700, 0.16, 0.33));
     }
 
