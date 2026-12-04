@@ -47,7 +47,7 @@ public sealed partial class WhatIfPage : Page
         }
     }
 
-    private static void Game_SelectionChanged(object sender, SelectionChangedEventArgs e) { }
+    private void Game_SelectionChanged(object sender, SelectionChangedEventArgs e) { }
 
     /// <summary>Every scenario Tucker researches automatically, plus any extras ticked.</summary>
     private List<(string Name, WhatIfScenario Scenario)> Scenarios()
